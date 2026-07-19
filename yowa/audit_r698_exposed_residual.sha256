@@ -1,0 +1,5 @@
+# Historical REJECT-audit manifest. The repaired primary is frozen by
+# audit_r698_exposed_residual_repair.sha256.
+777f5b79a1b4ae1a2b8d36752502d3a5da2376c3a532da82aba23c5118eb31bc  verify_r698_exposed_residual.py
+ef4b4a7d1fcde2da8643c863ae27b8ed57720f028f8f4ab978e8afd42d6d2e4c  audit_r698_exposed_residual.md
+4d025432d2a445e664a9a9748ed8e9d5b3c6cafea6c4bb70a1a27aa71d4498eb  verify_audit_r698_exposed_residual.py

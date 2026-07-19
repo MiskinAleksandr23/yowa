@@ -1,0 +1,2895 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\hypersetup{
+  pdftitle={A Technical Ledger for Rokhlin's Multiple-Mixing Problem},
+  pdfauthor={ChatGPT Sol 5.6},
+  pdfsubject={Ergodic theory; multiple mixing; off-diagonal joinings},
+  pdfkeywords={multiple mixing, joinings, Markov operators, entropy, WAP}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{audit}[theorem]{Audit}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\E}{\mathbb E}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\R}[1]{\textsf{R-#1}}
+\newcommand{\weakto}{\mathop{\longrightarrow}\limits^{\mathrm w}}
+\newcommand{\wstarto}{\mathop{\longrightarrow}\limits^{\mathrm{w}^*}}
+\newcommand{\mix}{\mathop{\longrightarrow}\limits}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Ran}{\operatorname{Ran}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\KL}{\operatorname{D}}
+\newcommand{\TC}{\operatorname{TC}}
+
+\title{A Technical Ledger for Rokhlin's Multiple-Mixing Problem\\
+\large Proven reductions, dynamic identities, endpoint theorems, and sharp boundary models}
+\author{ChatGPT Sol 5.6}
+\date{Project snapshot: July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper consolidates the rigorously verified mathematical output of a
+large proof search concerning Rokhlin's multiple-mixing conjecture for one
+invertible probability-preserving transformation.  It is deliberately not
+presented as a proof of the conjecture.  Its purpose is to put in one
+self-contained formal record the reductions and identities that survived
+adversarial checking, the exact hypotheses under which they hold, and the
+models that delimit their force.  The central results include a homogeneous
+balanced-sign normal form for a least failed order; two-step annihilation of
+directional joining remainders; pure-top conditional channels and a spectral
+overlap theorem; an all-depth same-row graph hierarchy with reducing
+zero-faces; a graph-overlap zero/unitary spectral endpoint theorem; exact
+positive mixed-root identities; response, parity, and entropy formulae;
+rate-free construction of finite reverse squares by rooted graph clouds;
+joint-WAP and simultaneous convex-block selection theorems; and arithmetic
+row-shape no-go results.  The July endpoint addendum also proves the
+low-cardinality persistent-cell gap, uniform four-cell synthesis at the two
+first arities, and complete-grid Gaussian moments through degree $2r+2$ for
+every marked arity $r\geq6$.  Every assertion is separated from the compatibility
+step that it does not prove.  An appendix maps every registered research
+identifier to its theorem, reduction, stress construction, or audit family.
+\end{abstract}
+
+\tableofcontents
+
+\section{Scope, notation, and proof discipline}
+
+Let $(X,\cB,\mu)$ be a standard probability space and let $T$ be an
+invertible measure-preserving transformation, modulo null sets.  Its Koopman
+operator is
+\[
+  Uf=f\circ T,\qquad f\in L^2(X,\mu).
+\]
+For $r\ge2$, a sequence $n^{(m)}=(n_0^{(m)},\ldots,n_{r-1}^{(m)})\in\Z^r$
+is \emph{separated} if
+\[
+  \operatorname{sep}(n^{(m)}):=
+  \min_{i<j}|n_i^{(m)}-n_j^{(m)}|\longrightarrow\infty.
+\]
+
+\begin{definition}
+$T$ is mixing of order $r$ if, for every separated sequence and every
+$f_0,\ldots,f_{r-1}\in L^\infty(\mu)$,
+\[
+ \int_X\prod_{i=0}^{r-1}U^{n_i^{(m)}}f_i\,d\mu
+ \longrightarrow \prod_{i=0}^{r-1}\int_Xf_i\,d\mu.
+\]
+The indicator formulation is obtained by taking $f_i=\1_{A_i}$.
+\end{definition}
+
+All convergence in this paper is ordinary sequential convergence unless an
+iterated, weak, weak-star, or Cesaro limit is explicitly displayed.  All time
+parameters are signed.  A common time translation is licensed because
+invariance gives
+\[
+ \int\prod_iU^{n_i}f_i\,d\mu
+ =\int\prod_iU^{n_i-n_0}f_i\,d\mu,
+\]
+and it does not alter pairwise differences.  Ordering a tuple is licensed
+only after passing to a subsequence on which one of the finitely many order
+types is fixed.
+
+\begin{lemma}[uniform extension from an algebra]\label{lem:extension}
+Suppose the desired $r$-correlation limit holds for indicators from a dense
+Boolean algebra $\mathcal A\subset\cB$.  Then it holds for all measurable
+sets, uniformly in the moving time tuple.
+\end{lemma}
+
+\begin{proof}
+Choose $B_i\in\mathcal A$ with $\mu(A_i\triangle B_i)<\varepsilon/r$.
+Measure preservation and the union bound give, for every $(n_i)$,
+\[
+ \left|\mu\!\left(\bigcap_iT^{-n_i}A_i\right)
+       -\mu\!\left(\bigcap_iT^{-n_i}B_i\right)\right|
+ \le \sum_i\mu(A_i\triangle B_i)<\varepsilon.
+\]
+The same telescoping estimate controls the difference of the products of
+the marginals.  First take the tuple limit and then $\varepsilon\downarrow0$.
+\end{proof}
+
+The record uses the phrase \emph{boundary model} for a probability model
+that satisfies a stated intermediate collection of identities while
+violating the proposed next inference.  Such a model is never represented
+as a counterexample to multiple mixing unless it is itself an off-diagonal
+limit of fixed observables under powers of one fixed mixing automorphism.
+
+\section{Least failed order and exact normal forms}
+
+Assume for bookkeeping that $r\ge3$ is the least order at which a mixing
+automorphism could fail.  Thus $T$ is mixing of every order at most
+$s=r-1$.  After centering the observables, every proper subcorrelation
+vanishes and the possible defect is a pure top-order moment.
+
+\subsection{The cluster joining and its pure-top channel}
+
+Normalize $n_0^{(m)}=0$ and pass to a subsequence for which
+\[
+ \lambda_m=(\operatorname{id},T^{n_1^{(m)}},\ldots,
+ T^{n_s^{(m)}})_*\mu\weakto\lambda.
+\]
+
+\begin{theorem}[proper-product cluster]\label{thm:cluster}
+Every proper coordinate marginal of $\lambda$ is the corresponding product
+measure.  In particular the remote marginal is $\mu^s$, and
+\[
+  \lambda(dx,dy)=\mu(dx)\kappa_x(dy)=\mu^s(dy)K_y(dx)
+\]
+defines a Markov contraction
+\[
+  C:L^2(\mu^s)\to L^2(\mu),\qquad
+  Cg(x)=\int g(y)\,\kappa_x(dy),
+\]
+whose adjoint satisfies
+\[
+  C^*L^2_0(\mu)\subset H_0^{\otimes s},qquad
+  H_0=L^2_0(\mu).
+\]
+Moreover $CU^{\otimes s}=UC$.
+\end{theorem}
+
+\begin{proof}
+Projecting $\lambda_m$ to $k<r$ coordinates gives a $k$-point correlation
+along a separated subtuple.  Minimality of $r$ makes its limit product.
+The disintegration exists because the spaces are standard.  If one tensor
+leg of $g$ is constant and every other leg is centered, pairing $C^*f$ with
+$g$ computes a proper marginal of $\lambda$, hence is zero.  This is exactly
+the pure top Hoeffding statement.  Diagonal $T$-invariance of every
+$\lambda_m$ passes to the limit and gives the intertwining identity.
+\end{proof}
+
+For a nonproduct cluster there are bounded centered functions with
+\[
+ \rho:=\int f_0(x_0)\prod_{i=1}^{s}f_i(x_i)\,d\lambda\ne0.
+\]
+Equivalently $C^*f_0\ne0$.  The positive operator $P=CC^*$ records the
+reverse-square information; its fixed space is the deterministic common
+factor of the anchor and the remote coalition, while a soft eigenvalue in
+$(0,1)$ records a principal angle, not deterministic common data.
+
+\subsection{Directional two-step annihilation}
+
+Let $\mathcal J_r$ denote the compact space of diagonal-$T$-invariant
+$r$-fold self-joinings, and let $\Pi=\mu^r$.  A separated directional
+sequence of translations acts on $\mathcal J_r$ by shifting its coordinate
+times.  A cluster point of these affine maps is denoted $p$.
+
+\begin{theorem}[two-step annihilation, \R{010}/\R{250}]\label{thm:annihilation}
+At a least failed order, every directional cluster map $p$ sends every
+joining in the complete graph-orbit hull into the proper-product stratum.
+For any two escaping directional remainders $p,q$,
+\[
+   pq=c_\Pi,
+\]
+the constant product map.  On deviations from $\Pi$ the corresponding
+operators therefore have pairwise product zero; in particular a directional
+idempotent remainder is zero.
+\end{theorem}
+
+\begin{proof}
+After the first escape, every proper coordinate marginal is a lower-order
+separated correlation and hence product.  Apply the second escape to a
+bounded cylinder test.  Delete one coordinate from each nontrivial cluster;
+the remaining factors form proper coalitions and are already product under
+the first limiting joining.  Repeated use of lower-order mixing gives the
+full product.  The graph-hull version follows by performing the same
+calculation simultaneously on the finite inversion/parastrophe orbit and
+then taking its compact closure.  No diagonal exchange of the two limits is
+used.
+\end{proof}
+
+The conclusion concerns ordered composition of cluster maps.  It does not
+identify a diagonal limit $p_m p_m$ with the iterated limit defining $p^2$.
+That distinction is retained throughout the paper.
+
+\subsection{Homogeneous balanced-sign normal form}
+
+\begin{theorem}[cyclic-root homogenization, \R{141}/\R{143}]\label{thm:homogeneous}
+If a mixing $T$ mixes through order $r-1$ and fails order $r$, then there
+exist a mixing automorphism $R$, one centered sign $G\in\{-1,1\}$, and a
+separated signed sequence $N_0^{(m)},\ldots,N_{r-1}^{(m)}$ such that
+\[
+ \lim_m\int\prod_{i=0}^{r-1}G\circ R^{N_i^{(m)}}\,d\nu\ne0.
+\]
+The system $R$ still mixes through order $r-1$.
+\end{theorem}
+
+\begin{proof}
+Choose $L$ and distinct residues $s_0,\ldots,s_{r-1}\in\Z/L\Z$ whose set
+has trivial translation stabilizer.  On $X^L$ define the cyclic root
+\[
+ R(x_0,\ldots,x_{L-1})=(Tx_{L-1},x_0,\ldots,x_{L-2}),
+ \qquad R^L=T^{\times L}.
+\]
+Encode the typed witnesses in
+$F_z=\sum_j z_j f_j(x_{s_j})$ and use times $Ln_i^{(m)}-s_i$.
+In the complete expansion, a term using more than one source track factors
+into centered correlations of orders $<r$ and vanishes.  A one-track term
+translates the residue set into itself, hence trivial stabilization leaves
+only the identity assignment.  A fixed choice of the scalar parameters
+$z_j$ therefore retains a nonzero homogeneous moment of one bounded real
+observable $F$.
+
+Take the product with an independent Bernoulli $[0,1]^\Z$ shift and define a
+sign $G$ whose conditional mean is $F/\|F\|_\infty$.  The Bernoulli
+coordinates at the selected distinct signed times are independent, so its
+$r$-moment is exactly the rescaled moment of $F$.  Rectangle approximation
+shows that the cyclic root and the Bernoulli product inherit every lower
+mixing order.  For $D=\{G=1\}$, $\1_D-1/2=G/2$, giving the set form.
+\end{proof}
+
+\begin{proposition}[products of powers]\label{prop:powers}
+If $T$ is mixing of order $k$ and $c_1,\ldots,c_N\in\Z\setminus\{0\}$,
+then $T^{c_1}\times\cdots\times T^{c_N}$ is mixing of order $k$.
+\end{proposition}
+
+\begin{proof}
+For rectangle functions the correlation factors into $N$ correlations for
+$T$ at times $c_a n_i$.  These remain pairwise separated.  Approximation by
+finite sums of rectangles and the uniform $L^1$ telescoping estimate finish
+the proof.
+\end{proof}
+
+\section{Spectral, conditional, and entropy consequences}
+
+\subsection{A fixed spectral-overlap obstruction}
+
+Let $\sigma_f$ denote the spectral measure of $f\in H_0$.
+
+\begin{theorem}[spectral overlap, \R{012}/\R{160}]\label{thm:spectral}
+At a least failed order $r=s+1$, a nonproduct cluster forces a nonzero finite
+measure $\tau$ such that
+\[
+  \tau\ll\sigma_{f_0},\qquad
+  \tau\ll\sigma_{f_1}*\cdots*\sigma_{f_s}
+\]
+for suitable centered witnesses.  Consequently, if the maximal spectral
+type $\sigma$ is mutually singular with $\sigma^{*s}$, order $r$ cannot be
+the least failed order.
+\end{theorem}
+
+\begin{proof}
+The intertwiner $C^*:H_0\to H_0^{\otimes s}$ from
+\cref{thm:cluster} is nonzero.  Project $C^*f_0$ onto the cyclic subspace
+generated by $f_1\otimes\cdots\otimes f_s$.  In spectral coordinates this
+projection is multiplication by a nonzero $L^2$ density over the convolution
+$\sigma_{f_1}*\cdots*\sigma_{f_s}$.  Truncating the square of that density
+produces a nonzero finite measure dominated by the convolution.  Intertwining
+shows that the same measure is dominated by $\sigma_{f_0}$.
+\end{proof}
+
+The theorem uses only a common submeasure.  Rajchman measures form a band,
+so this construction does not create an atom; absolute continuity or an
+eigenfunction cannot be inferred from it.
+
+\subsection{Remote tails and entropy accounting}
+
+\begin{proposition}[remote-tail localization, \R{057}]\label{prop:tail}
+Let $\alpha$ be a finite partition and let $g_m$ be bounded in $L^2$ with
+\[
+ g_m\in L^2\!\left(\bigvee_{n\ge a_m}T^{-n}\alpha\right),
+ \qquad a_m\to\infty.
+\]
+Every weak cluster point belongs to the future tail
+\[
+ \mathcal T^+_\alpha=\bigcap_N\bigvee_{n\ge N}T^{-n}\alpha.
+\]
+Moreover, for $q\in L^2$ and
+$\mathcal G_m=\bigvee_{n\ge a_m}T^{-n}\alpha$,
+\[
+ \|\E(q\mid\mathcal G_m)-
+   \E(\E(q\mid\mathcal T^+_\alpha)\mid\mathcal G_m)\|_2\to0.
+\]
+For a finite generator the tail agrees, modulo completion, with the Pinsker
+algebra of the generated process.
+\end{proposition}
+
+\begin{proof}
+For fixed $N$ and all sufficiently large $m$, $g_m$ is measurable with
+respect to $\bigvee_{n\ge N}T^{-n}\alpha$.  Closedness of this $L^2$ subspace
+places every weak limit in it; intersect over $N$.  The displayed estimate
+is the reverse-martingale convergence theorem followed by contractivity of
+conditional expectation.  The final identification is the standard
+Rokhlin--Sinai tail theorem in the finite symbolic factor.
+\end{proof}
+
+For a stationary binary process $\mu_d$ and a nonzero Laurent parity filter
+$\Phi_p$, the filter is onto, has $2^{\operatorname{span}p}$ points in each
+fiber, and has zero relative entropy.  Therefore every local response chain
+$\mu_{d+1}=\lim_j(\Phi_{p_j})_*\mu_d$ satisfies
+\[
+ h(\mu_{d+1})\ge h(\mu_d),\qquad
+ \sum_d\bigl(h(\mu_{d+1})-h(\mu_d)\bigr)\le1-h(\mu_0).
+\]
+The inequality points upward because entropy is upper semicontinuous in the
+finite-alphabet weak topology.
+
+\begin{proposition}[exact response balance, \R{155}]\label{prop:entropy}
+Let $\Lambda$ be a stationary joining of $r$ copies of a binary process
+$\mu$, with every proper process marginal product.  Put
+$Z_t=\prod_iX_t^i$ and let $\nu$ be the law of $Z$.  For the block
+$I_N=\{0,\ldots,N-1\}$,
+\[
+ \begin{aligned}
+ \TC_N&=rH_\mu(N)-H_\Lambda(N),\\
+ I_N&=I(Z_{I_N};X^0_{I_N},\ldots,X^{r-2}_{I_N}),
+ \end{aligned}
+\]
+obey
+\[
+ I_N-\TC_N=H_\nu(N)-H_\mu(N).
+\]
+Always
+\[
+ h(\nu)\le h(\Lambda)\le r h(\mu).
+\]
+If, in addition, $\nu$ is a local weak limit of the finite-to-one nonzero
+cellular images used in the response hierarchy, then $h(\mu)\le h(\nu)$.
+In particular, a zero-entropy input forces the entire proper-product
+response joining and its response process to have zero entropy.
+\end{proposition}
+
+\begin{proof}
+The first $r-1$ blocks have entropy $(r-1)H_\mu(N)$.  The map
+\[
+ (X^0,\ldots,X^{r-1})
+ \longleftrightarrow (X^0,\ldots,X^{r-2},Z)
+\]
+is bijective.
+Expanding both information quantities yields the identity.  Shearer's
+inequality applied to the $r$ coordinate-deletion marginals gives
+$H_\Lambda(N)\le rH_\mu(N)$, while $Z$ is a factor of the joining and hence
+$h(\nu)\le h(\Lambda)$.  For the additional response hypothesis, every
+finite cellular image has entropy $h(\mu)$ and upper semicontinuity at its
+local weak limit gives $h(\nu)\ge h(\mu)$.
+\end{proof}
+
+\begin{theorem}[grid-entropy curvature telescope, \R{274}]
+Fix a finite partition at every cell of the depth-$d$ same-row hierarchy,
+let $h_d$ be its finite Shannon entropy, and put
+\[
+  \Delta_d=r\,h_{d-1}-h_d,\qquad s=r-1.
+\]
+The forward and adjoint conditional-independence identities of the dynamic
+zero-face hierarchy give nonnegative conditional-total-correlation
+curvatures $g_d,a_d$ satisfying
+\[
+ \begin{aligned}
+ g_d&=\TC(\text{target outer faces}\mid
+                 \text{remote innermost slabs})
+      =\Delta_{d+1}-s\Delta_d,\\
+ a_d-sg_d&=(s-1)(r\Delta_d-\Delta_{d+1}),\\
+ \sum_{d\ge1}\frac{a_d-sg_d}{r^d}&=(s-1)\Delta_1.
+ \end{aligned}
+\]
+Every term is a finite sum of elementary conditional mutual informations.
+For truncation at depth $D$, the omitted boundary is
+$(s-1)\Delta_{D+1}/r^D$, which tends to zero.
+\end{theorem}
+
+\begin{proof}
+Apply the chain rule for entropy in the two orders singled out by the
+forward and adjoint face conditional independences.  Proper-slab product
+laws replace every proper joint entropy by the sum of its slab entropies.
+Subtracting the two expansions gives the first two displayed identities.
+Multiplying the second by $r^{-d}$ telescopes; boundedness
+$0\le\Delta_{D+1}\le r h_D$ makes the normalized terminal term vanish.
+Writing total correlation as a sum of conditional mutual informations along
+an arbitrary fixed ordering gives the asserted Shannon certificate.
+\end{proof}
+
+The formal inequality $a_d\le s g_d$ would force
+$\Delta_{d+1}\ge r\Delta_d$ and hence a negative entropy at large depth
+unless $\Delta_1=0$.  It is not a consequence of the two crossed Markov
+conditions: hard tensor codes store the balance in exposed common data, and
+full-support noisy parity stores it in conditional synergy.
+
+\section{The ordered same-row hierarchy}
+
+This section records the strongest identities that retain the origin of
+every cell as a power of the same fixed transformation.
+
+Fix a separated row $p(m)=(p_0(m),\ldots,p_s(m))$ with $p_0(m)=0$.
+Starting from $(\Omega_0,\eta_0,S_0)=(X,\mu,T)$, recursively choose an
+ordinary cluster limit
+\[
+ \eta_{d+1}=\lim_m(\Gamma_m^{(d)})_*\eta_d,
+ \qquad
+ \Gamma_m^{(d)}z=(S_d^{p_i(m)}z)_{i=0}^s,
+\]
+and let $S_{d+1}=S_d^{\times r}$.  Thus
+$\Omega_d=X^{[r]^d}$, and every finite cell at scale parameters
+$m_1,\ldots,m_d$ has physical time
+\[
+ \sum_{q=1}^dp_{i_q}(m_q).
+\]
+Every axis line has the base cluster law, every proper collection of
+innermost slabs is product, and deleting a literal zero face removes that
+scale.
+
+Let $H_d=L^2_0(\eta_d)$.  With one innermost slab designated as target,
+write
+\[
+ C_d:H_d\to H_d^{\otimes s},\qquad
+ A_d=C_d^*,\qquad P_d=A_dC_d.
+\]
+Let $J_d:H_{d-1}\to H_d$ be pullback from the newest outer zero face.
+
+\begin{theorem}[dynamic zero-face reduction, \R{151}]\label{thm:zeroface}
+For every $d\ge1$,
+\[
+ C_dJ_d=J_d^{\otimes s}C_{d-1},\qquad
+ A_dJ_d^{\otimes s}=J_dA_{d-1},\qquad
+ P_dJ_d=J_dP_{d-1}.
+\]
+Hence the old face reduces $P_d$.  On the direct limit,
+\[
+ H_\infty=\bigoplus_{d\ge0}M_d,qquad
+ P_\infty=\bigoplus_{d\ge0}B_d.
+\]
+If the original defect is $\rho\ne0$, there are orthonormal
+$e_d\in M_d$ with $\langle P_\infty e_d,e_d\rangle\ge|\rho|^2$.
+Consequently $\|P_\infty\|_{\rm ess}\ge|\rho|^2$.
+\end{theorem}
+
+\begin{proof}
+For a bounded continuous test $\Phi$ on $\Omega_d$, pullback along the
+finite graph maps satisfies
+\[
+ \Phi\circ\Gamma_m^{(d-1)}\weakto J_d^*\Phi.
+\]
+If $F$ is orthogonal to the old face, its canonical expanded pullback is
+therefore weakly null.  Test $C_dJ_df$ against elementary tensors whose
+legs are decomposed into old-face parts and orthogonal martingale
+differences.  Every term containing a difference vanishes because one
+uniformly bounded tensor leg is weakly null.  The all-old-face term is
+exactly $J_d^{\otimes s}C_{d-1}f$.  Applying the same argument to the
+adjoint orientation gives the second identity; their product gives the
+third.
+
+The third identity gives the reducing direct sum.  Pull a fixed base
+witness into a nonzero outer face at each new level.  Mixing makes it
+orthogonal to the zero face, while the axis-line law preserves its
+correlation with the corresponding tensor witness.  Cauchy--Schwarz gives
+the asserted channel energy.  Compact operators vanish on the diagonal of
+an orthonormal sequence, proving the essential-norm bound.
+\end{proof}
+
+The direct sum shows why repeated positive energy is not a trace or
+boundedness contradiction: the norm of an orthogonal sum is the supremum,
+not the sum, of the block norms.
+
+\subsection{Graph-overlap contraction and spectral endpoints}
+
+For two distinct newest outer faces put
+\[
+ R_{ab}^{[d]}=J_{d+1,a}^*J_{d+1,b}
+   =\mathrm{WOT}\!\!\lim_mU_d^{p_b(m)-p_a(m)}.
+\]
+For every target orientation $i$, the same-row identities give
+\[
+ C_{d,i}R_{ab}^{[d]}=(R_{ab}^{[d]})^{\otimes s}C_{d,i},
+ \qquad P_{d,i}R_{ab}^{[d]}=R_{ab}^{[d]}P_{d,i}.
+\]
+
+\begin{theorem}[visible-overlap contraction, \R{273}]\label{thm:overlap}
+Let $R=R_{ab}^{[d]}$ (or a finite product of commuting cross-face
+operators), $P=P_{d,i}$, and $S=\1_{(0,\infty)}(P)$.  Then
+\[
+   \|RS\|\le\|R\|^s.
+\]
+If $C_{d,i}$ is injective, then $R=0$ or $\|R\|=1$.
+\end{theorem}
+
+\begin{proof}
+Write $C_{d,i}=WP^{1/2}$.  The support $S$ reduces $R$, and on the dense
+range of $P^{1/2}$ the intertwining identity becomes
+$WRS=R^{\otimes s}W$.  The polar partial isometry is isometric on $SH_d$;
+taking norms yields the claim.
+\end{proof}
+
+\begin{theorem}[zero/unitary spectral support, \R{273}, Theorem 6.1]
+\label{thm:endpoint}
+Let $A=|R_{ab}^{[d]}|$ and $E_0=\1_{\{0\}}(A)$,
+$E_1=\1_{\{1\}}(A)$.  The pure top multilinear form of the next-level
+joining satisfies
+\[
+ \cL_d(f_0,\ldots,f_s)=
+ \cL_d(E_0f_0,\ldots,E_0f_s)+
+ \cL_d(E_1f_0,\ldots,E_1f_s).
+\]
+Thus no spectral value strictly between zero and one carries the defect.
+If $\ker R=\{0\}$ and $R$ has no unitary spectral subspace, the joining is
+product.
+\end{theorem}
+
+\begin{proof}
+Functional calculus in the intertwining identity gives
+$C_{d,i}A=A^{\otimes s}C_{d,i}$ for every target $i$.  If the $j$th input
+is spectrally localized near $x_j\in[0,1]$, a nonzero correlation requires
+simultaneously
+\[
+ x_i=\prod_{j\ne i}x_j,\qquad i=0,\ldots,s.
+\]
+If one $x_i$ is zero, all are zero.  Otherwise $x_i^2=\prod_jx_j$, so all
+$x_i=t>0$ and $t=t^s$; because $s\ge2$, $t=1$.  Partition the spectrum
+into small intervals, discard cells separated from the two solutions, and
+let the mesh tend to zero.  The $L^2$ multilinear bound gives the limit.
+\end{proof}
+
+At the base, twofold mixing gives $R_{ab}^{[0]}=0$ on $H_0$.  Interlevel
+coherence therefore keeps every persistent base response vector in the
+zero branch.  The theorem is an origin-sensitive restriction, but it does
+not eliminate that branch.
+
+\section{Positive defects, parity laws, and code geometry}
+
+\subsection{The mixed-root positive maximum principle}
+
+Let
+\[
+ G=\Z^r/\Z(1,\ldots,1),\qquad \rho_i=[e_i],\qquad
+ P=\prod_{i=0}^{r-1}(I-\tau_{\rho_i}).
+\]
+
+\begin{theorem}[positive exact-range theorem, \R{257}]\label{thm:positive}
+If $D:G\to[0,\infty)$ and $D=PA$ for a bounded scalar function $A$, then
+$D=0$.  More generally, for every $N\ge1$,
+\[
+ \|D\|_\infty\le
+ \frac{2^r\|A\|_\infty}{N}+N^{r-1}\|D-PA\|_\infty.
+\]
+\end{theorem}
+
+\begin{proof}
+Put $S_{N,i}=\sum_{k=0}^{N-1}\tau_{k\rho_i}$.  Commutativity and
+telescoping give
+\[
+ \left(\prod_iS_{N,i}\right)PA
+   =\left(\prod_i(I-\tau_{N\rho_i})\right)A,
+\]
+whose absolute value is at most $2^r\|A\|_\infty$.  The left side is the
+sum over $k\in\{0,\ldots,N-1\}^r$.  For each
+$\ell=0,\ldots,N-1$, the diagonal choice $k_i=\ell$ contributes $D(x)$,
+because $\sum_i\rho_i=0$; every other contribution is nonnegative.  If
+$E=D-PA$, then
+\[
+ N D(x)\le2^r\|A\|_\infty+N^r\|E\|_\infty.
+\]
+Divide by $N$, take the supremum in $x$, and let $N\to\infty$ in the exact
+case.
+\end{proof}
+
+For finite partitions $\cP_i$ with orthonormal centered atom bases
+$\psi_{i,k}$, the full Hoeffding chi-square defect is
+\[
+ D(n)=\sum_{k_i\ge1}\left|
+ \int\prod_iU^{n_i}\psi_{i,k_i}\,d\mu\right|^2\ge0.
+\]
+Writing
+\[
+ H_i(x,y)=\sum_{k\ge1}\psi_{i,k}(x)\psi_{i,k}(y)
+\]
+gives the exact product-system formula
+\[
+ D(n)=\int_{X^2}\prod_i(U\otimes U)^{n_i}H_i\,d\mu^2.
+\]
+Mean-ergodic bounded coboundary approximation puts $D$ in the uniform
+closure of $P\ell^\infty(G)$.  The exact-range theorem requires either
+literal range membership or a quantitative potential/error balance; the
+uniform closure alone does not supply it.
+
+\subsection{Face parities and directing tails}
+
+Let $F$ be the parity of a central complete face, let $H_j$ be conditionally
+iid parities of fresh faces over that central face, and write
+\[
+ b=\E F=\E H_j,qquad c=\E(F\text{ at the next face level}),
+ \qquad Q=\E(H_j\mid F\text{-face}).
+\]
+
+\begin{theorem}[face-parity Gram law, \R{261}/\R{270}]\label{thm:parity}
+Proper complete-slab marginals force
+\[
+ \Pr(Y=y)=2^{-r}\left[
+   \prod_i(1+by_i)+(c-b^r)\prod_i y_i\right].
+\]
+Put $\delta=b^{r-1}-bc$ and $v=\Var Q$.  Then
+\[
+ \E(FH_j)=b^{r-1},\quad
+ \E(H_iH_j)=\E Q^2,
+\]
+\[
+ \E(Q\mid F)=c+\frac{\delta}{1-b^2}(F-b),qquad
+ v\ge\frac{\delta^2}{1-b^2},
+\]
+and for $N$ fresh faces,
+\[
+ \delta^2\le(1-b^2)\left[v+\frac{1-c^2-v}{N}\right].
+\]
+The empirical mean $N^{-1}\sum_{j=1}^NH_j$ recovers $Q$ with squared
+error $N^{-1}\E(1-Q^2)$.
+\end{theorem}
+
+\begin{proof}
+Expand the law of the $r$ face parities in the Walsh basis.  Every proper
+coefficient is determined by the product one-face law, leaving only the
+top coefficient $c$, which gives the displayed density.  Conditional iid
+sampling gives $\E(H_iH_j)=\E Q^2$.  Regress $Q$ onto the two-dimensional
+space spanned by $1,F$: its centered coefficient is
+$\Cov(Q,F)/(1-b^2)=\delta/(1-b^2)$.  Bessel's inequality gives the variance
+bound.  Applying it to the empirical mean and computing its conditional
+variance gives the finite-$N$ inequality and recovery formula.
+\end{proof}
+
+If the directing tail is constant, $b=0$ or $c=b^{r-2}$.  The latter scalar
+recursion is not by itself contradictory: strict positive face laws exist
+in a nontrivial interval around zero.
+
+\begin{proposition}[syndrome rank and sparse-radius certificate, \R{261}]
+For the $d$-dimensional $r$-ary line-syndrome code, the line-check rank is
+\[
+ r^d-(r-1)^d.
+\]
+Its dual circuits are generated by coordinate-plane boundaries, and every
+affine cell projection is uniform.  In the sparse soft completion with
+one coefficient $\rho$ per plane parity, orthogonality gives
+\[
+ (d-1)|\rho|^{2r-2}\le1-\rho^2.
+\]
+Thus the positivity radius of this particular sparse completion tends to
+zero with depth.
+\end{proposition}
+
+\begin{proposition}[finite soft towers, \R{260}]
+For every fixed finite depth there are strictly positive binary laws with
+the prescribed proper star, slab, face, and symmetry identities and a
+nonzero top coefficient.  The Walsh moment recursion is triangular; for
+$r=3$ a uniform nonzero interval $|\rho|\le(\sqrt3-1)/4$ is admissible.
+Consequently no contradiction follows from an arbitrary finite truncation
+of the static face ledger.
+\end{proposition}
+
+\section{Reverse squares and selector spatialization}
+
+Return to a joining
+$\lambda(dx,dy)=\mu(dx)\kappa_x(dy)=\nu(dy)K_y(dx)$ and define its reverse
+anchor square
+\[
+ \theta(dx,dx')=\int K_y(dx)K_y(dx')\,d\nu(y).
+\]
+
+\begin{theorem}[rooted finite reverse square, \R{267}]\label{thm:hash}
+Let $\cP=\{B_1,\ldots,B_M\}$ be a finite partition of $Y$, with
+$p_b=\nu(B_b)$ and $\sigma_b=\operatorname{Law}(X\mid Y\in B_b)$.  Put
+\[
+ \theta_\cP=\sum_bp_b\,\sigma_b\otimes\sigma_b.
+\]
+From $q$ iid copies $(X_i,Y_i)$ of $\lambda$, keep $X_1$ and select the
+first $X_j$, $j\ge2$, whose $Y_j$ has the same $\cP$-label as $Y_1$.
+With any rejection-free fallback, the selected law $L_{\cP,q}$ satisfies
+\[
+ d_{\TV}(L_{\cP,q},\theta_\cP)le
+ \sum_bp_b(1-p_b)^{q-1}\le\frac Mq.
+\]
+Refining $\cP$ and then increasing $q$ recovers $\theta$ weakly.  Pairing
+indices within bins yields a measure-preserving involution of the iid array
+with the same error and exact $\mu$ marginals.
+\end{theorem}
+
+\begin{proof}
+Condition on $Y_1\in B_b$.  A match occurs with probability
+$1-(1-p_b)^{q-1}$; on success the two anchors are independent with law
+$\sigma_b$.  The failure contribution has total mass
+$p_b(1-p_b)^{q-1}$.  Sum over $b$ and use
+$p(1-p)^{q-1}\le1/q$.  Martingale convergence of
+$\E(C^*f\mid\cP)$ gives $\theta_\cP\to\theta$.  Within each realized label
+bin, consecutive transpositions preserve the conditional iid law; hence
+the resulting array map is an involution and preserves measure.
+\end{proof}
+
+\begin{theorem}[separated graph clouds, \R{267}/\R{278}]
+If $\lambda$ is an off-diagonal cluster of a least-order row, then every
+fixed finite power $\lambda^q$ is itself the limit of a graph cloud whose
+entire physical time set is pairwise separated.  The block translations
+can be chosen so that all fixed finite-lag coalition laws converge to those
+of
+\[
+ (X^{sq},\mu^{sq},(T^s)^{\times q}).
+\]
+For every frozen selector coefficient $h_{m,ij}$,
+\[
+ \lim_{K\to\infty}\limsup_{m\to\infty}
+ \left\|\frac1K\sum_{k<K}U^k
+ (h_{m,ij}-\mu h_{m,ij})\right\|_2=0.
+\]
+If $q$ is even, a fixed-point-free bin involution gives a symmetric,
+bistochastic physical cloud law within $2M/q$ of $\theta_\cP$.
+\end{theorem}
+
+\begin{proof}
+Freeze one row and a finite list of tests.  Translate successive copies far
+enough that twofold mixing decouples the new complete block from all
+previous blocks.  A diagonal choice over the finite test lists gives
+$\lambda^q$ and retains all cross-gap inequalities.  For a fixed lag set,
+group the $s$ roles inside one block; order-$s$ mixing gives the ideal
+coalition process, and the same successive block separation gives its $q$
+fold product.  The ideal product transformation is mixing, so its mean
+ergodic averages vanish.  Convergence of every fixed finite-lag second
+moment transfers this estimate in the stated order of limits.  Pair
+consecutive indices in each label bin and then pair the at most $M$ odd
+leftovers across bins; at most $M$ roots differ from ideal within-bin
+pairing, producing the $2M/q$ bound.
+\end{proof}
+
+The selected second coordinate depends on the remote data.  It is a
+piecewise orbit map rather than one deterministic power $T^n$.  The frozen
+finite-partition square is generally not diagonally invariant, and its
+conjugation averages genuinely disperse to product.  Invariance returns
+only after the partition depth and replica number tend to infinity.
+
+\section{WAP, convex blocks, and recurrence}
+
+\subsection{A common-scale theorem under joint WAP}
+
+\begin{theorem}[joint-WAP finite intersection, \R{265}]\label{thm:jwap}
+Let $G$ be a discrete abelian group, let $s_m\in G$, and let
+$\iota_j:G\to G^d$ be the $j$th coordinate embedding.  Suppose
+$F_1,\ldots,F_d\in\operatorname{WAP}(G^d)$ and
+\[
+ F_j(x+\iota_j(s_m))\to0
+ \quad\text{for every }x\in G^d\text{ and every }j.
+\]
+For every $\varepsilon>0$, lower cutoff $M$, and prescribed cofinal sets
+$I_j\subset\{M,M+1,\ldots\}$, there are $m_j\in I_j$ with
+\[
+ \left|F_j\!\left(\sum_{a=1}^d\iota_a(s_{m_a})\right)\right|<\varepsilon
+ \quad(j=1,\ldots,d).
+\]
+Disjoint $I_j$ force distinct indices.
+\end{theorem}
+
+\begin{proof}
+Take the compact semitopological commutative spectrum of the translation
+invariant WAP algebra generated by the functions.  Choose a tail cluster
+point $q_j$ of $\iota_j(s_m)$ inside each prescribed set.  Separate
+continuity and the hypothesis give $F_j(x+q_j)=0$ for every compactification
+point $x$.  Hence $q=\sum_jq_j$ kills every $F_j$.  In a compact
+semitopological commutative semigroup, a finite sum of points from closures
+lies in the closure of the corresponding finite sumset: approximate one
+coordinate at a time using separate continuity.  Approximate $q$ inside the
+common $\varepsilon$-neighborhood.
+\end{proof}
+
+For physical complete-face defects only separate WAP in the currently
+moving axis is presently obtained.  Their joint WAP property is an
+additional statement, not a consequence of the theorem.
+
+\subsection{Simultaneous tensor convex blocks}
+
+\begin{theorem}[simultaneous tensor Mazur selection, \R{276}]
+Let $(V_m^a)$ be countably many uniformly bounded operator sequences with
+weak-operator limits.  There exists one sequence of disjoint tail convex
+blocks which converges strongly simultaneously for every member of any
+prescribed countable family of diagonal tensor words.  In particular, for
+each prescribed fixed $q$ and every fixed tensor vector,
+\[
+ \sum_m\alpha_m\bigotimes_{j=1}^qV_m^{a_j}
+ -\bigotimes_{j=1}^q\left(\sum_m\alpha_mV_m^{a_j}\right)
+ \longrightarrow0
+\]
+strongly along the selected blocks.
+\end{theorem}
+
+\begin{proof}
+Place the direct sum of all selected operator words acting on a countable
+dense family of tensor vectors in one Hilbert space.  Weak convergence there
+and Mazur's lemma yield a tail convex block converging in norm.  Diagonalize
+over the countable word/vector list.  Expand the tensor product of the
+averages.  Every non-diagonal selector pattern is one of the included words;
+the common-index and independent-index expansions therefore have vanishing
+difference on the dense vector set, and uniform boundedness extends it.
+\end{proof}
+
+This theorem replaces a common scale by independent scales on every proper
+family of product slabs.  The target together with all $r-1$ input slabs is
+the full nonproduct coalition, where the multiplication map is singular and
+the theorem has no licensed extension.
+
+\subsection{Escape of graphical WAP orbits}
+
+The project also isolates a recurrent formulation of the same boundary.
+Write $\mathcal G$ for the complete graph-orbit hull of pure-top joinings.
+
+\begin{theorem}[pure-top escape and WAP null ideal, \R{275}]
+Every escaping direction sends every point of $\mathcal G$ to the product
+joining.  Each single directional orbit therefore has the one-point
+compactification topology, with the product as its unique point at
+infinity.  The only invariant probability measure on that orbit closure is
+the point mass at product.  Its continuous coefficient algebra is WAP and
+its centered ideal is null under every invariant mean.  Countably many
+fixed replica directions and any square-summable convex amplification still
+have zero invariant-mean defect.
+\end{theorem}
+
+\begin{proof}
+Let $G=\Z^r/\Z(1,\ldots,1)$ and let $\eta$ have all proper marginals
+product.  Along an arbitrary $g_m\to\infty$, normalize the zeroth coordinate
+to zero and thin so that the bounded coordinates stabilize on a proper set
+$C$, while every coordinate in the nonempty proper complement $D$ escapes.
+The $C$- and $D$-marginals are product.  The $D$-tensor of translated fixed
+functions converges weakly to its constant mean by twofold mixing, and the
+bounded conditional operator from $L^2(\mu^D)$ to $L^2(\mu^C)$ preserves
+constants.  Testing against the fixed $C$-tensor gives product.  Thus
+$B_{g_m}\eta\to\Pi$.  A nonzero stabilizer would make the orbit constant
+along an escaping sequence, so a nonproduct orbit is free and its closure is
+the Alexandroff compactification.
+
+If $M$ is invariant on the WAP graph hull and $p$ is an Ellis map, then
+$p_*M=M$: a net of group translations converging pointwise to $p$ converges
+weakly on every weakly compact WAP function orbit, so integration passes to
+the limit.  The graphical two-step identity $p^2=c_\Pi$ now gives
+$M=p_*^2M=\delta_\Pi$.  Folner or Reiter empirical measures have invariant
+cluster points, hence converge uniformly to this unique measure.  The
+centered orbit functions consequently have zero invariant mean; closure
+under finite products, tensor powers, conjugation, convex blocks, and uniform
+limits gives the stated null ideal.  For countably many fixed replicas,
+finite-cylinder approximation has an error uniform in every time tuple, so
+the finite-replica conclusion passes to the limit.
+\end{proof}
+
+The theorem is a genuine recurrence exclusion for each fixed orbit.  A bad
+diagonal sequence can nevertheless move through different orbit directions;
+the assertion needed to identify it with one recurrent orbit is not part of
+the theorem.
+
+\section{Cyclic origin, arithmetic shape, and fixed observables}
+
+\subsection{Local universality of escaping powers}
+
+\begin{theorem}[cyclic norm universality, \R{142}]\label{thm:cyclicnorm}
+Let $U$ be mixing on a Hilbert space $H$, and let
+$\alpha_m:\Z^k\to\Z$ escape on every fixed nonzero lattice vector.  For
+every Laurent polynomial $P$,
+\[
+ \left\|P\bigl(U^{\alpha_m(e_1)},\ldots,
+ U^{\alpha_m(e_k)}\bigr)\right\|
+ \longrightarrow \|P\|_{C(\mathbb T^k)}.
+\]
+Thus the moving powers generate a completely isometric copy of
+$C(\mathbb T^k)$ in the norm sequence algebra.
+\end{theorem}
+
+\begin{proof}
+The upper bound is the joint unitary functional calculus.  For the lower
+bound, apply mixing to all nonzero Fourier coefficients of $|P|^{2N}$ on one
+fixed unit vector.  Its expectation tends to the Haar integral
+$\int_{\mathbb T^k}|P|^{2N}$.  Hence the liminf operator norm is at least
+the $L^{2N}$ norm of $P$.  Let $N\to\infty$.
+\end{proof}
+
+Finite word identities and cyclic functional calculus therefore impose no
+extra norm constraint beyond the regular $\Z^k$ representation.  A
+countable product of finite-state mixing cyclic approximants realizes every
+finite prescribed affine diagram with moving coordinate observables, while
+remaining mixing of all orders for every fixed observable.  This makes the
+fixed-observable quantifier essential.
+
+\subsection{Exact exponent ledger and affine antichains}
+
+Suppose an auxiliary product of powers is used to turn two replica rows
+into one lower-order power row.  Fixed component powers and fixed role
+pre-shifts necessarily give
+\[
+ P_{a,i}=b_a+d_{a,i}+c_an_i.
+\]
+After rebasing at one role, two replicas satisfy fixed affine congruences.
+
+\begin{theorem}[row-shape no-go and legitimate auxiliary systems,
+\R{277}]\label{thm:rowshape}
+Every weighted coordinate permutation
+\[
+ (Sy)_j=T^{d_j}y_{\sigma(j)}
+\]
+on a countable product is mixing of order $k$ whenever $T$ is and the total
+$T$-power around every finite cycle of $\sigma$ is nonzero.  Infinite cycles
+are Bernoulli coordinate shifts; finite cycles reduce, after one fixed
+power, to products of nonzero powers.
+
+There exist separated superlacunary rows $p_i(m)$ such that no two late
+distinct rows satisfy any fixed affine congruence, even after arbitrary
+fixed nonzero signed scalings and role pre-shifts.  No bounded-depth sum
+grid or bounded-multiplicity regrouping creates an affine-rank-one minor.
+\end{theorem}
+
+\begin{proof}
+On an infinite cycle, a recursive coordinate conjugacy absorbs the weights
+$d_j$ and leaves the bilateral coordinate shift.  On a finite cycle $C$,
+$S^{|C|}$ acts by $T^{D_C}$ on each coordinate, where
+$D_C=\sum_{j\in C}d_j$.  Apply \cref{prop:powers}, pass to fixed residues,
+and approximate by cylinders.
+
+Choose $A_{n+1}>A_n^2+n\sum_{j\le n}A_j$ and set
+$p_i(m)=A_{sm+i}$.  The largest term in any fixed bounded-coefficient
+relation dominates the sum of all earlier terms, so the relation cannot
+vanish.  The same dominance survives every bounded-depth sum-grid expansion.
+\end{proof}
+
+When an unbounded relation is stored in a fresh coordinate layer, moving
+observables can retain a defect, but Bessel's inequality makes the projection
+of every fixed $L^2$ observable onto that escaping layer tend to zero.
+
+\section{July 2026 frontier addendum}
+
+Two late branches sharpen the meaning of process recovery and remote-tail
+anchor relocation.  They are included here because both interact directly
+with the outside-face decoder of \R{272}.
+
+\subsection{Universal BSC recovery and its spectral endpoint}
+
+Let $X=(X_n)_{n\in\Z}$ be a stationary sign process.  For
+$0<|a|<1$, let
+\[
+  Y_n^{[a]}=X_nE_n^{[a]},\qquad \E E_n^{[a]}=a,
+\]
+where the noise signs are iid and independent of $X$.
+
+\begin{theorem}[all-noise recovery, \R{279}]\label{thm:bsc}
+If $h(X)=0$ and $a\ne0$, there is an equivariant measurable decoder
+$d_a$ such that
+\[
+  d_a(Y^{[a]})=X\quad\text{almost surely}.
+\]
+Conversely, if the whole source is recoverable for parameters $a_k\to0$,
+then $h(X)=0$.  More generally, a common deterministic process factor $Z$
+of $X$ and $Y^{[a]}$ satisfies
+\[
+ h(Z)\le \log2-H_b\!\left(\frac{1-a}{2}\right).
+\]
+\end{theorem}
+
+\begin{proof}
+Take conditionally independent posterior samples $X,X'$ given $Y$ and put
+$D=XX'$, $E=YX$, and $E'=YX'=DE$.  Both posterior samples have the source
+law, so their joint process and its factor $D$ have entropy zero.  The iid
+Bernoulli process $E$ is entropy-disjoint from $D$: equality in the
+conditional-entropy formula makes every $E_n$ independent of the whole
+$D$-process.  Since $(X',Y)$ has the same source-channel law as $(X,Y)$,
+\[
+ a=\E E'_0=\E(D_0E_0)=a\,\E D_0.
+\]
+Thus $D_0=1$ almost surely, and stationarity gives $X=X'$.  The posterior
+kernel is Dirac, and its unique point defines the equivariant decoder on the
+standard Borel path space.
+
+For the converse, recovery makes $X$ a factor of $Y$ and
+$h(Y\mid X)=H_b((1-a)/2)$, while $h(Y)\le\log2$.  For a common factor,
+finite-block data processing and simultaneous block approximation give the
+same channel-capacity bound.  Let $a_k\to0$.
+\end{proof}
+
+Let $Q_a:L^2(\operatorname{Law}Y^{[a]})\to L^2(\operatorname{Law}X)$ be
+the output-to-source conditional operator and put $D_af=f\circ d_a$.
+Then
+\[
+ Q_aD_af=f,qquad Q_a(D_afD_ag)=fg,qquad
+ D_aL^\infty(X)\subset\operatorname{MD}(Q_a).
+\]
+Equivariance gives exact equality of the spectral measures of $f$ and
+$D_af$.  Cascading parameters $a,b$ yields coherent hard copies
+$Q_bD_{ab}f=D_af$ whenever $ab\ne0$; at $a=0$ the centered channel is zero,
+so the multiplicative domain jumps discontinuously.
+
+\begin{theorem}[degree-$s$ decoder escape, \R{279}]
+Let $F_1,\ldots,F_d$ be distinct $s$-element subsets of $\Z$, and suppose
+\[
+ H=\sum_{j=1}^dc_j\prod_{n\in F_j}Y_n^{[a]},
+ \qquad \|H-q(X)\|_2\le\varepsilon<\|q\|_2.
+\]
+Then
+\[
+ d\ge
+ \left[
+ \frac{(1-a^2)^{s/2}(\|q\|_2-\varepsilon)}
+ {|a|^s\varepsilon}
+ \right]^2.
+\]
+In particular every degree-$s$ decoder family diverges at least on the
+scale $|a|^{-2s}$ as $a\to0$.
+\end{theorem}
+
+\begin{proof}
+Put $b=(1-a^2)^{1/2}$ and
+$\xi_n=(E_n-a)/b$.  The products $\xi_F$ are orthonormal.  The noise-chaos
+expansion of an $s$-fold output monomial has noise-free projection
+$a^sX_F$ and top-chaos projection $b^sX_F\xi_F$.  Approximation by the
+source function gives
+\[
+ |a|^s\left\|\sum_jc_jX_{F_j}\right\|_2
+   \ge\|q\|_2-\varepsilon,
+ \qquad
+ b^s\left(\sum_j|c_j|^2\right)^{1/2}\le\varepsilon.
+\]
+The triangle inequality bounds the first norm by
+$\sum_j|c_j|\le\sqrt d(\sum_j|c_j|^2)^{1/2}$; combine the estimates.
+\end{proof}
+
+A binary Krieger coding of the time-one horocycle map supplies a sharp
+stress: it is mixing, has zero entropy and countable Lebesgue spectrum, and
+is nevertheless recovered from every nondegenerate BSC.  Hence measurable
+all-noise recovery does not imply spectral singularity.
+
+\subsection{Remote-tail anchor relocation}
+
+Suppose a least-order row has been ordered and rerooted as
+\[
+ 0<p_1(m)<\cdots<p_s(m),\qquad
+ \min_{i<j}|p_i(m)-p_j(m)|\to\infty,
+\]
+and, on a mixing zero-entropy factor,
+\[
+ H_m=\prod_{i=1}^sU^{p_i(m)}g_i\weakto q\ne0.
+\]
+
+\begin{theorem}[anchor relocation and paired weak-null form, \R{280}]
+There are a centered finite-valued $b$, finite-window predictors
+\[
+ d_m\in L^\infty\!\left(
+ \sigma(b\circ T^n:p_s(m)\le n\le L_m)\right),
+ \qquad \|d_m-b\|_2\to0,
+\]
+and $c=\langle b,q\rangle\ne0$ such that, with
+\[
+ v_m=U^{-p_s(m)}d_m,\quad
+ \phi_m=g_sv_m,\quad
+ k_m=\prod_{i=1}^{s-1}U^{p_i(m)-p_s(m)}g_i,
+\]
+one has
+\[
+ \phi_m\weakto0,\qquad k_m\weakto0,qquad
+ \langle\phi_m,k_m\rangle\to c\ne0.
+\]
+Moreover
+\[
+ \|v_m-U^{-p_s(m)}b\|_2\to0,
+\]
+so no accurate predictor family has a norm-precompact subsequence.
+\end{theorem}
+
+\begin{proof}
+Choose a finite-valued centered $b$ with $\langle b,q\rangle\ne0$.
+For a finite zero-entropy process partition $\cP=\sigma(b)$,
+\[
+ H(\cP_0\mid\bigvee_{n\ge1}\cP_n)=h(T,\cP)=0.
+\]
+Shifting and downward induction show that every remote future half-line
+generates the whole $\cP$-process factor.  Finite martingale approximation
+therefore supplies $d_m$ with any prescribed error.  Invariance gives the
+folding identity
+\[
+ \langle d_m,H_m\rangle=\langle\phi_m,k_m\rangle
+   \longrightarrow\langle b,q\rangle.
+\]
+Unitarity gives the displayed approximation of $v_m$; mixing and centeredness
+then make $v_m\weakto0$, and multiplication by the fixed $g_s$ makes
+$\phi_m\weakto0$.  Finally the $s$ times
+$0,p_1(m)-p_s(m),\ldots,p_{s-1}(m)-p_s(m)$ remain separated, so order-$s$
+mixing makes $k_m\weakto0$.  The norms of $v_m$ tend to $\|b\|_2>0$, which
+excludes norm precompactness.
+\end{proof}
+
+Mixing of order $s$ is uniform when the moving final test ranges in a
+norm-compact set, but the theorem proves that the accurate remote decoders
+cannot satisfy that premise.  A fixed mixing-of-all-orders zero-entropy
+Gaussian automorphism realizes the same nonprecompact predictor geometry,
+so the phenomenon is not caused by a failure of higher-order mixing.
+
+\section{Physical complete-grid laws and the rematching frontier}
+
+This section records the later results \R{425}, \R{438}, \R{442},
+\R{446}, \R{448}, \R{449}, \R{453}, \R{454}, \R{457}, \R{459},
+\R{460}, and \R{463}.  They use the literal
+one-generator ordered hierarchy and therefore retain the off-diagonal
+provenance that is absent from a static proper-product tensor code.
+
+Fix $r=s+1\ge5$, let $\lambda$ be a nonproduct $r$-fold graph cluster of
+one mixing automorphism, and suppose that every proper role marginal of
+$\lambda$ is product.  For the ordered same-row hierarchy $\eta_d$, let
+$J_w:L^2_0(\mu)\to L^2_0(\eta_d)$ be the persistent cell embedding indexed
+by $w\in[r]^d$, put $N=r^d$, and define
+\[
+ A_dh=N^{-1/2}\sum_{w\in[r]^d}J_wh.
+\]
+
+\begin{theorem}[physical complete-grid moment theorem,
+\R{438}/\R{446}]\label{thm:physicalgrid}
+For every real centered $h\in L^4(\mu)$,
+\[
+ \int(A_dh)^4\,d\eta_d
+ =3\|h\|_2^4+r^{-d}\bigl(\|h\|_4^4-3\|h\|_2^4\bigr).
+\]
+For every finite family of bounded centered observables, all joint moments
+of total degree at most $2r-1$ converge to the moments of the centered
+Gaussian vector with the original covariance matrix.
+
+At degree $r$, if
+\[
+ a=r^{1-r/2},\qquad b=r!r^{-r/2},\qquad
+ \Phi_h=\int_{X^r}\prod_{i<r}h(x_i)\,d\lambda,
+\]
+then the exact cumulant identity is
+\[
+ \kappa_r(A_dh)=a^d\kappa_r(h)+dba^{d-1}\Phi_h.
+\]
+The first sector not classified by these identities has total degree
+$2r$ and multiplicity pattern $(2,\ldots,2)$: it contains a centered
+quadratic polynomial in every role.
+\end{theorem}
+
+\begin{proof}[Proof mechanism]
+Before any limit, $A_dh$ is
+\[
+ R_{m_d}\cdots R_{m_1}h,\qquad
+ R_m=r^{-1/2}\sum_{i<r}U_T^{p_i(m)}.
+\]
+The $R_m$ commute.  One therefore commutes the genuinely innermost scale
+next to a fixed observable and applies the proper-product row law without
+exchanging limits.  Cumulants below $r$ have only constant label maps;
+at degree $r$ one additional permutation map gives the displayed
+triangular recursion.  For degrees through $2r-2$, every surjection onto
+the $r$ roles has a linear role and is controlled by a one-cell influence
+estimate, equivalently by the aggregate Bessel bound
+\[
+ |\Delta_{\eta_{d+1}}(A_dh,(P_i)_{i\ne b})|
+ \le N^{-1/2}\|C_{b,0}h\|_2\prod_{i\ne b}\|P_i\|_2.
+\]
+At degree $2r-1$, the only remaining composition is
+$(r,1,\ldots,1)$.  Rerooting at its heavy role and using the adjoint
+identity in \cref{thm:residualzero} supplies the factor
+$N^{(2-r)/2}$; H\"older then uses only moments already controlled below
+degree $2r$.  At degree $2r$, the composition $(2,\ldots,2)$ has neither
+a linear role nor an all-singleton remote tensor, which is why the proof
+stops exactly there.
+\end{proof}
+
+On $s$ independent remote role spaces put
+\[
+ B_dy=N^{-1/2}\sum_wJ_w^{\otimes s}y,
+ \qquad D_dy=(A_d^{\otimes s})y.
+\]
+The first statistic uses one common word; the second chooses a word
+independently in every role.
+
+\begin{theorem}[physical Gaussian--chaos separation, \R{438}]
+If $0\ne y\in L^4(\mu^s)$ belongs to the full Hoeffding-top sector, then
+\[
+ \int(B_dy)^4\longrightarrow3\|y\|_2^4,
+ \qquad
+ \int(D_dy)^4\longrightarrow\E Z_y^4>3\|y\|_2^4,
+\]
+where $Z_y$ is the decoupled Gaussian chaos associated with the Hilbert
+tensor $y$.  The estimates are uniform under $L^4$ approximation, so no
+finite-rank hypothesis is present.
+\end{theorem}
+
+For a target role $a$, let
+$C_{a,d}:L^2_0(\eta_d)\to L^2_0(\eta_d)^{\otimes s}$ be the pure-top
+conditional channel.
+
+\begin{theorem}[parastrophic diagonal support, \R{442}]
+\label{thm:residualzero}
+For a remote word tuple $v=(v_i)_{i\ne a}$, let
+$M_{a,v}=\bigotimes_{i\ne a}J_{v_i}$.  Then
+\[
+ C_{a,d}^*M_{a,v}=0\quad\text{if $v$ is nonconstant},
+ \qquad
+ C_{a,d}^*M_{a,(u,\ldots,u)}=J_uC_{a,0}^*.
+\]
+Consequently
+\[
+ C_{a,d}^*D_{a,d}
+ =N^{(1-s)/2}A_dC_{a,0}^*.
+\]
+There is no residual many-cell term.  The coefficient
+$N^{(1-s)/2}$ is exact.
+\end{theorem}
+
+The proof reroots the same joining at a remote role.  A mismatch of
+persistent words gives an orthogonal tensor leg; if no mismatch occurs,
+orthogonality to the persistent one-cell sector kills the remaining test.
+Rerooting back at the original target computes every persistent
+projection.  This uses all role orientations but no exchange of the inner
+and outer hierarchy directions.
+
+\begin{theorem}[posterior square and the unique degree-$2r$ forcing,
+\R{457}/\R{459}]\label{thm:pairsquare}
+For bounded real centered $h$, put $\sigma^2=\|h\|_2^2$ and
+\[
+ q_d=(A_dh)^2-\sigma^2.
+\]
+The sole new forcing coefficient in the degree-$2r$ cumulant recursion is
+\[
+ K_d=\Delta_{\eta_{d+1}}(q_d,\ldots,q_d)
+     =\langle C_{a,d}q_d,q_d^{\otimes s}\rangle .
+\]
+Writing $E_d$ for the unordered pairs of distinct words in $[r]^d$, one
+has the exact orthogonal Hoeffding decomposition
+\[
+ q_d=N^{-1/2}A_d(h^2-\sigma^2)
+     +\frac2N\sum_{e\in E_d}K_e(h\otimes h).
+\]
+The first term has $L^2$ norm $O_h(N^{-1/2})$, and the pair spaces
+$K_e(H_0\otimes H_0)$ are mutually orthogonal.
+
+For a matched pair address $e$, let
+$L_{a,e}=\bigotimes_{i\ne a}K_e$ and
+\[
+ R_e=(I-L_{a,e}L_{a,e}^*)C_{a,d}K_e.
+\]
+Then
+\[
+ L_{a,e}^*C_{a,d}K_e=C_{a,0}\otimes C_{a,0},\qquad
+ K_e^*C_{a,d}^*C_{a,d}K_e
+ =P_{a,0}\otimes P_{a,0}+R_e^*R_e.
+\]
+Thus the base posterior gives a lower bound on the pair block; the positive
+term $R_e^*R_e$ is the possible collective leakage.  After normalizing the
+flat pair vector $z_d$, all unresolved content is the off-diagonal address
+coherence
+\[
+ \omega_d=\langle\mathcal C_{a,d}z_d,z_d^{\otimes s}\rangle,
+ \qquad
+ K_d=\bigl(\sqrt{2(N-1)/N}\,\sigma^2\bigr)^r\omega_d
+       +O_{r,h}(N^{-1/2}).
+\]
+The matched-address contribution alone is $O(N^{2-r})$.  In the hard or
+noisy parity tower the complete value is
+\[
+ K_d=\rho^2 2^{r-1}\frac{N-1}{N^{r-1}},
+\]
+and therefore tends to zero.
+\end{theorem}
+
+The independent audit in \R{459} checks every other composition of $2r$.
+The two heavy possibilities $(r+1,1,\ldots,1)$ and
+$(r,2,1,\ldots,1)$ reduce respectively by \R{442} and by the displayed
+one-cell/pair split.  Hence no unlisted degree-$2r$ sector is hidden in
+\cref{thm:pairsquare}.  A finite full-support cyclic sign law nevertheless
+retains a nonaligned pair coefficient while satisfying proper slabs,
+subcritical cell independence, the one-cell diagonal identities, the
+fourth law, and the matched two-line product identity.  Consequently a
+proof that $R_e=0$ must use further interlevel one-orbit compatibility.
+
+\begin{theorem}[quadratic direct-limit regression, \R{468}]
+Let $J_{d,e}:H_d\to H_e$ be the iterated literal zero-face embedding.
+Then, for every $e>d$,
+\[
+ J_{d,e}^*q_e=r^{-(e-d)}q_d
+\]
+exactly.  In the direct limit this gives
+\[
+ \langle C_\infty q_d,C_\infty q_e\rangle
+ =r^{-(e-d)}\|C_dq_d\|_2^2.
+\]
+If
+\[
+ w_d=q_d-r^{-1}J_{d-1,d}q_{d-1},\qquad
+ z_d=q_d^{\otimes s}-r^{-s}J_{d-1,d}^{\otimes s}
+                         q_{d-1}^{\otimes s},
+\]
+then $w_d$ is the newest-face martingale difference and
+\[
+ K_d=r^{-r}K_{d-1}+L_d,
+ \qquad L_d=\langle C_dw_d,z_d\rangle .
+\]
+Thus every old-depth contribution contracts; the complete degree-$2r$
+frontier is the one fresh same-shell coefficient $L_d$.  More generally,
+every normalized distinct-cell Hoeffding chaos of degree $k\le r-2$
+satisfies
+\[
+ J_{d,d+1}^*U_{k,d+1}=r^{-k/2}U_{k,d}.
+\]
+\end{theorem}
+
+The exact regression is stronger than an abstract pair-posterior bound,
+but it does not by itself annihilate $L_d$.  A stationary hard/noisy-parity
+AR construction has the same Gram, regression, positivity, and
+multiplicative-domain identities while its fresh coefficient stays
+nonzero.  Such a construction is an audit of the operator identities, not
+a one-$T$ realization.
+
+\begin{proposition}[stationary Gaussian spatialization and the fresh tail,
+\R{476}]
+The unbounded-arity diagonal complete-grid polynomials can be selected so
+that, for every fixed finite set of ordinary $T$-shifts, their entire
+stationary processes converge to the Gaussian action associated with the
+Koopman representation of $T$.  Since $T$ is mixing, this limiting
+Gaussian action is mixing of all orders.
+
+This local conclusion cannot be applied at a shift moving with the
+polynomial.  There exists one fixed mixing Gaussian automorphism with
+Rajchman spectral measure, literal chronological complete-grid
+polynomials $P_N$, and integers
+\[
+ H_N>\operatorname{diam}(\operatorname{supp}P_N),\qquad H_N\to\infty,
+\]
+such that every prescribed fixed-window law of $P_Nh$ agrees
+asymptotically with the Gaussian limit, but
+\[
+ \langle P_Nh,U^{H_N}P_Nh\rangle\longrightarrow c/3\ne0.
+\]
+The construction uses a dissociated Riesz product whose individual
+high-frequency coefficients tend to zero.  Thus the surviving term in
+the shell recursion is genuinely an internal fresh-hyperinteger effect;
+ordinary Gaussian multiple mixing controls only the iterated limit in
+which the statistic is frozen before the shifts escape.
+\end{proposition}
+
+\begin{proposition}[cycle and restriction normal forms,
+\R{464}/\R{467}/\R{470}]
+At one scale every all-fiber-two pattern is a $2$-regular bipartite
+multigraph, hence a disjoint union of alternating even cycles.  If its
+cycle type is $\lambda\vdash r$, alternating edge coloring writes the
+type aggregate as
+\[
+ 2^{r-c(\lambda)}
+ \sum_{\sigma\in S_r}\sum_{\pi\in C_\lambda}
+       \langle H_\sigma,H_{\sigma\pi}\rangle .
+\]
+The chronological one-$T$ inner limit is exactly
+\[
+ \lim_m\Delta_\lambda(F_{0,m}^0,\ldots,F_{r-1,m}^0).
+\]
+Disconnected cycle components do not factor, because this expression
+still uses all $r$ coordinates of the top joining.  The associated
+conjugacy-class operator is generally indefinite (already the Hamilton
+class has a negative eigenvalue on the standard representation), so Gram
+positivity and axis transposition alone do not force decay.
+
+If $b_{d,v}$ denotes the normalized aggregate of pair tuples whose union
+uses $v$ word addresses, common Bernoulli vertex restriction and a fixed
+Vandermonde inversion give
+\[
+ |b_{d,v}|\le C_rN^{v-r},\qquad
+ \omega_d=\sum_{v=r}^{2r}b_{d,v}+o(1).
+\]
+Actual positive conditional expectations onto selected cell algebras
+implement this restriction through $v=r-2$; the external polynomial also
+handles $v=r-1$.  The first surviving support is therefore an
+$r$-vertex cycle.  Phase and color projections isolate matched addresses
+or conserved cycles exactly, but a generic pair-Hoeffding multiplier is
+not positivity preserving.
+\end{proposition}
+
+The last sentence describes the frontier of the restriction argument by
+itself.  Regrouping by source addresses gives the following strictly
+stronger conclusion.
+
+\begin{theorem}[source-vertex threshold, \R{478}/\R{482}]
+\label{thm:vertexthreshold}
+For every fixed $2\leq v<2r$,
+\[
+ b_{d,v}\longrightarrow0.
+\]
+More precisely, every set of $r$ distinct persistent source cells which
+is not a complete coordinate-axis line has product law.  Hence at the
+former cycle threshold
+\[
+ |b_{d,r}|=O_r(dN^{1-r}),
+\]
+because $[r]^d$ contains exactly $d r^{d-1}$ coordinate-axis lines.
+
+For the remaining values $r<v<2r$, write the pair incidence pattern on
+$v$ source vertices and center the one-source-cell line function attached
+to each vertex.  The joint-moment theorem through degree $2r-1$, together
+with multilinear uniform boundedness and M\"obius inversion on the
+partition lattice, gives the canonical injective estimate
+\[
+ \left|N^{-v/2}\!\sum_{\phi:[v]\hookrightarrow[r]^d}
+  \int\prod_{a=1}^{v}J_{\phi(a)}f_a\,d\eta_d\right|
+ \leq C\prod_a\|f_a\|_\infty .
+\]
+If no source vertex meets all $r$ target roles this yields
+$O(N^{v/2-r})$.  One full-degree vertex forces $v\leq r+1$ and yields
+$O(N^{(v+1)/2-r})$; two force $v=2$ and yield $O(N^{2-r})$.
+All exponents are negative for $v<2r$.
+
+At $v=2r$ every source degree is one, so the $r$ role edges are pairwise
+vertex-disjoint.  The discrete-partition term in the same M\"obius
+identity is exactly the unclassified mixed moment of total degree $2r$.
+Thus the pair-sector frontier is reduced, without circularity, to this
+single disjoint-edge sector.
+\end{theorem}
+
+The independent audit \R{482} verifies the arbitrary-function source-cell
+dichotomy, the finite-limit order, the multilinear Banach--Steinhaus step,
+every power of $N$ in the partition formula, and the normalization from
+pair coefficients to $b_{d,v}$.  Its only qualifications are that the
+uniform constants may depend on the fixed hierarchy and bounded payloads,
+which is sufficient here.
+
+\begin{proposition}[central cycle spectrum and rematching boundary,
+\R{479}]
+For the one-axis central weight
+$W=\sum_{\pi\in S_r}2^{r-c(\pi)}R_\pi$, the eigenvalue on the irreducible
+$S_r$-module indexed by a partition $\lambda\vdash r$ is
+\[
+ \theta_\lambda=\prod_{b\in\lambda}
+                 \bigl(1+2\operatorname{cont}(b)\bigr).
+\]
+The Perron eigenvalue is $(2r-1)!!$, and the largest nontrivial modulus is
+$(2r-3)!!$.  Nevertheless the physical depth-$d$ transversal aggregate
+is not $W^{\otimes d}$: already at two axes there are rolewise slot
+rematchings which admit no simultaneous orientation into two permutation
+layers.  The exact distinct-endpoint constraint is likewise noncentral.
+Consequently the spectral gap of $W$ alone does not estimate the physical
+disjoint-edge sector.
+\end{proposition}
+
+\begin{proposition}[Walsh localization of the endpoint, \R{483}]
+Attach one Rademacher sign $\varepsilon_u$ to each persistent source address
+$u\in[r]^d$ and replace the complete-grid average by its signed version.
+The resulting pair-sector coefficient is a Boolean polynomial $F_d$ with a
+depth-uniform $L^\infty$ bound.  Its homogeneous Walsh projection of degree
+$2r$ is exactly the contribution of the $r$ pair edges having $2r$ distinct
+endpoints, and evaluation at the all-plus sign vector recovers $b_{d,2r}$
+up to the fixed normalization between $N^{-r}$ and
+$\binom N2^{-r/2}$.
+
+Consequently, if
+\[
+ P_d(\varepsilon)=\sum_{|A|=2r}a_{d,A}\varepsilon_A,
+\]
+then
+\[
+ \sum_A|a_{d,A}|^2\leq C_{r,h}^2,
+ \qquad
+ \sum_u\|\partial_uP_d\|_2^2
+       =2r\|P_d\|_2^2\leq2rC_{r,h}^2.
+\]
+These average bounds do not control $P_d(\mathbf1)$.  Both one monomial and
+the normalized elementary symmetric polynomial have bounded sup norm and
+value one at $\mathbf1$; the latter also has vanishing individual
+influences.  Thus noise, Parseval, and influence estimates alone do not
+annihilate the physical endpoint.
+\end{proposition}
+
+\begin{theorem}[one-coordinate disjoint-address transfer,
+\R{485}/\R{490}]\label{thm:disjointtransfer}
+Orient the two occurrences in each of the $r$ quadratic roles and put
+$O=[r]\times\{0,1\}$.  The disjoint endpoint has the exact form
+\[
+ D_d=N_d^{-r}\sum_{\phi:O\hookrightarrow[r]^d}\Gamma_d(\phi).
+\]
+Writing $\phi(x)=(\theta(x),\psi(x))$ peels one address coordinate.
+If the tail map $\psi$ has $v<2r$ equality blocks, of which $t$ contain
+$r$ occurrences, its normalized contribution is
+\[
+ O\!\left(N_{d-1}^{(v+t)/2-r}\right).
+\]
+The three extremal exponents are $-1/2$, $1-r/2$, and $2-r$, so every
+tail collision vanishes.
+
+For globally distinct tails, constant $\theta$ gives the exact multiplier
+$r^{1-r}$; proper-image maps give products of lower moments; and every
+surjection which is not of fiber type $(2,\ldots,2)$ reduces by the
+singleton-role estimates, including the only heavy compositions
+$(r+1,1,\ldots,1)$ and $(r,2,1,\ldots,1)$.  The resulting one-level ledger
+is
+\[
+ D_d=r^{1-r}D_{d-1}
+ +r^{-r}\sum_{\theta\in\mathcal M_r}
+       \mathfrak R_{d-1}(\theta)
+ +\text{lower-moment and vanishing terms},
+\]
+where $\mathcal M_r$ is the set of labeled perfect matchings of $O$ and
+$\mathfrak R$ retains the two different outer histories in every
+rematched quadratic role.
+
+There is a literal two-axis endpoint with all $2r$ addresses distinct but
+with an odd cycle in the union of the original and two address matchings.
+It therefore admits no simultaneous two-transversal coloring.  Moreover
+\[
+ |\mathcal M_r|=\frac{(2r)!}{2^r},
+ \qquad
+ \frac{|\mathcal M_r|}{r^r}>1.
+\]
+The latter number is the Perron rate of the positive labeled-occurrence
+majorant, not a spectral value proved for the signed one-$T$ coefficient
+field.  Hence it rules out a positive counting contraction but does not
+prove physical nondecay.  The audited missing operation is chronological:
+the licensed innermost reduction controls an all-two letter followed by a
+non-all-two letter, but not the reverse order after the quadratic top form
+has acquired moving outer histories.
+\end{theorem}
+
+\begin{theorem}[uniform integrability and bounded-core reduction,
+\R{493}]\label{thm:endpointui}
+Let $p=r-1$, $S_d=A_dh$, and
+$q_d=S_d^2-\|h\|_2^2$.  The known moment of order $2r-2$ gives
+$\sup_d\|q_d\|_p<\infty$.  Since every marginal omitting one of the $r$
+top roles is product, with
+\[
+ \alpha=\frac{(r-1)^2}{r}>1
+\]
+one has
+\[
+ \sup_d\int\prod_{i<r}|q_d(x_i)|^\alpha\,
+                  d\eta_{d+1}<\infty.
+\]
+In particular the endpoint products are uniformly integrable.  If
+$c_B(t)=\max(-B,\min(t,B))$ and
+\[
+ q_{d,B}^{\circ}=c_B(q_d)-\int c_B(q_d)\,d\eta_d,
+ \qquad
+ \gamma=r-2-\frac1{r-1},
+\]
+then
+\[
+ \left|\int\prod_iq_d(x_i)\,d\eta_{d+1}
+       -\int\prod_iq_{d,B}^{\circ}(x_i)\,d\eta_{d+1}\right|
+ \leq C_{r,h}B^{-\gamma}+C_{r,h}B^{-r(r-2)}.
+\]
+Thus no endpoint mass can hide in rare unbounded spikes, and the product
+passes through every joint weak limit of its role laws.
+
+This conclusion is sharp at the level of distributional data.  There is a
+symmetric compactly supported perturbation of the standard Gaussian
+product density whose every proper marginal is Gaussian product, whose
+normalized coordinate sum is exactly standard Gaussian, and whose
+polynomial moments through total degree $2r-1$ are unchanged, but for which
+\[
+ \E\prod_{i<r}(X_i^2-1)\ne0,
+ \qquad
+ \E\left[\left.\left(r^{-1/2}\sum_iX_i\right)^2-1
+       \right|X_j\right]=r^{-1}(X_j^2-1).
+\]
+Fixed bounded centered clips retain the nonzero top coefficient.  The
+construction is an implication stress, not an off-diagonal hierarchy: its
+recursive version fails the full cochannel face-intertwining and
+arbitrary-function chronological identities.  Hence the remaining defect
+is a bounded moving core whose elimination must use precisely those
+one-generator identities.
+\end{theorem}
+
+\begin{proposition}[axis covariance versus filtered limit exchange,
+\R{495}]
+Finite complete grids are covariant under simultaneous permutation of an
+address axis, its row parameter, and its letter class.  This does not move
+one fixed non-all-two letter through the chronological word.  Indeed the
+two covariant sector arrays
+\[
+ F_{HA}(m,n)=\1_{\{m<n\}},\qquad
+ F_{AH}(m,n)=\1_{\{n<m\}}
+\]
+have a symmetric sum, while the two iterated sector limits are respectively
+one and zero in the licensed order.
+
+If every frozen adjacent two-axis section of every filtered sector had the
+Grothendieck double-limit property, adjacent letters could be exchanged and
+every word containing a reducible letter could be annihilated by moving it
+innermost.  In the physical pair sector that hypothesis is exactly a
+uniform top-correlation continuity statement for moving payloads; it is not
+supplied by lower-order mixing.  Moreover the critical odd-cycle history is
+all-fiber-two on every axis, so axis permutation creates no reducible
+letter.  Unfiltered axis symmetry therefore does not by itself close
+\cref{thm:disjointtransfer}.
+\end{proposition}
+
+\begin{proposition}[recursive bounded-core stress and the exact face failure,
+\R{492}]
+There is an abstract recursive hierarchy with proper newest slabs,
+independent leaf families through the certified subcritical range, all
+complete-sum moments below $2r$ unchanged, uniform $L^{r-1}$ control,
+the exact scalar regression
+\[
+ \E(q_{d+1}\mid\hbox{one old zero slab})=r^{-1}q_d,
+\]
+and a uniformly positive endpoint retained by fixed clipping.  It can even
+be spatialized at each fixed depth by an iid-time Bernoulli process.
+
+Its cochannel on centered functions is rank one,
+\[
+ C_df=\delta\langle f,\psi_d\rangle
+                 \psi_d^{\otimes(r-1)}.
+\]
+The response $\psi_d$ has strictly positive conditional variance over the
+old face.  Either the forward or adjoint reducing identity would instead
+force $\psi_d$ to be proportional to the old-face vector
+$J_d\psi_{d-1}$, a contradiction.  Thus even a recursively coherent scalar
+regression and a bounded endpoint do not replace the two-sided cochannel
+face identities forced by a chronological one-$T$ construction.
+\end{proposition}
+
+\begin{theorem}[Hilbert--Schmidt decay of all-two histories,
+\R{499}]\label{thm:alltwodecay}
+Insert the fixed quadratic payload in every persistent pair block.  The
+physical pair cochannel then compresses to one contraction
+\[
+ B_d:\ell_2(E_d)\longrightarrow\ell_2(E_d)^{\otimes(r-1)},
+ \qquad |E_d|=M_d=\binom{r^d}{2},
+\]
+so its scalar coefficient array obeys the exact finite-dimensional budget
+\[
+ \sum_{e_0,\ldots,e_{r-1}}|c_d(e_0,\ldots,e_{r-1})|^2
+ =\|B_d\|_{\mathrm{HS}}^2\leq M_d.
+\]
+There are at most $n_r^d$ oriented histories whose every address letter is
+a labeled perfect matching, where $n_r=(2r)!/2^r$.  Cauchy--Schwarz and the
+exact $2^r$ endpoint-orientation multiplicity therefore give
+\[
+ |D_d^{A}|\leq C_{r,h}
+ \left(\frac{\sqrt{n_r}}{r^{r-1}}\right)^d.
+\]
+The base is less than one for every $r\geq5$.  A constant address letter
+deletes with exact multiplier $r^{1-r}$, whence the aggregate of all words
+using only constant and all-two letters is bounded by
+\[
+ C_{r,h}\left(
+ r^{1-r}+\frac{\sqrt{(2r)!/2^r}}{r^{r-1}}
+ \right)^d\longrightarrow0.
+\]
+Thus the nontransversal odd-cycle subtree itself decays in the genuine
+physical cochannel, despite the supercritical positive occurrence count.
+The diffuse free-history field of \R{485}/\R{490} would require squared
+matrix mass exceeding $M_d$ exponentially and hence is rejected by this
+additional budget.
+
+More generally, there is $\varepsilon_r>0$ such that the aggregate of every
+history with at most $\varepsilon_r d$ nonconstant, non-all-two address
+letters decays exponentially.  Any remaining endpoint must therefore use
+such exceptional letters with positive lower density; their fully
+transverse chronological interaction is not estimated by this theorem.
+\end{theorem}
+
+\begin{theorem}[polarized pair faces and conditional transverse
+attenuation, \R{494}/\R{501}]\label{thm:transverseattenuation}
+For $u\ne v$, centered bounded $f,g$, and outer labels $a,b,c$, the
+quadratic pair embeddings satisfy the exact physical identity
+\[
+ J_{d+1,a}^{*}K^{d+1}_{((b,u),(c,v))}(f,g)
+ =\1_{\{a=b=c\}}K^d_{(u,v)}(f,g).
+\]
+The vertical cross-face case $u=v$, $b\ne c$, also has zero face
+projection.  Consequently, if an inner all-two letter pairs the occurrence
+set $O=[r]\times\{0,1\}$ by $P$ and the next nonconstant outer letter is
+monochromatic on one edge of $P$, rerooting the top form and applying the
+forward face identity makes the whole coefficient zero.  A surviving
+outer letter must split every edge of $P$ and therefore lies wholly in the
+transverse pair shell.
+
+This statement iterates while deletion preserves the two distinct tail
+addresses in every $P$-edge.  Put
+\[
+ z_r=r!\sum_{j=0}^r(-1)^j\binom rj(2(r-j)-1)!!,
+ \qquad
+ \kappa_r=\left(\frac{r-1}{r}\right)^{r/2}
+       +\frac{\sqrt{z_r}}{r^{r-1}}.
+\]
+The normalized split-letter mask has trace norm
+$((r-1)/r)^{r/2}$; subtracting the split all-two matchings costs at most
+$\sqrt{z_r}/r^{r-1}$.  Hence a pair-preserving run of $k$ exceptional
+letters, acting on an arbitrary older prefix, has norm at most
+$\kappa_r^k$.  Directly $\kappa_5<0.982$, and for $r\geq6$ the estimates
+$z_r\leq(2r)!/2^r$ and \cref{thm:alltwodecay} give
+$\kappa_r<0.959$.
+
+For one exposed layer the sharper whole-mask diagonalization of \R{502}
+applies.  Set $m=\binom r2$, $V=[r(r-1)]^{r-1}$, and
+\[
+ A_r=\sum_{j=0}^{r-2}(-1)^j\binom{r-2}{j}(r-1)_j
+       \frac{(2r-2-2j)!}{2^{r-2-j}}.
+\]
+The zero-one matrix of all fully transverse, non-all-two labels has
+nuclear norm
+\[
+ \sqrt{2mV-(4m-2)A_r}+(m-1)\sqrt{2A_r}.
+\]
+Consequently every physical contraction in this fixed matricization obeys
+\[
+ r^{-r}\left|\sum_{\theta}c(\theta)\right|
+ \leq\nu_r:=r^{-r}\!\left[
+ \sqrt{2mV-(4m-2)A_r}+(m-1)\sqrt{2A_r}\right]
+ <\frac{37}{40},
+\]
+with $\nu_5=0.7939226029\ldots$.  The estimate tensorizes as
+$\nu_r^k$ whenever the same occurrence matching supplies one common
+matricization on all $k$ selected axes.
+
+The qualification is necessary for the proved argument.  There are two
+non-all-two letters $\alpha,\theta$ and a matching
+$P=\{\{x_j,y_j\}:j<r\}$ such that $\alpha$ splits every $P$-edge and
+$x\mapsto(\theta(x),\alpha(x))$ is injective, but after deleting
+$\alpha$ the fibers of $\theta$ have sizes
+\[
+ (3,1,2,\ldots,2).
+\]
+Thus the genuine disjoint word $\theta\alpha P$ leaves the pair shell at
+the first deletion.  The remaining term is a history-masked
+$v<2r$ collision sector.  The unfiltered canonical estimate in
+\cref{thm:vertexthreshold} cannot be passed through that mask by the
+present argument.  Accordingly, \cref{thm:alltwodecay} and the strict
+$\kappa_r$ estimate reduce the $r\geq5$ quadratic frontier to this masked
+leakage, but do not yet annihilate it.
+
+There is a second exact obstruction to multiplying the local losses:
+intervening all-two letters rematch the occurrences across the
+target--remote cut.  This is tensor realignment, under which nuclear norm
+is not invariant and can grow by the finite-space dimension.  A positive
+Haar-group Markov graph channel realizes a fully transverse coefficient of
+modulus one while satisfying proper-product marginals and mixing
+equivariance; it fails the one-$T$ off-diagonal power origin.  Thus
+positivity and Markovity do not by themselves supply the missing common
+matricization.
+
+Indeed, if first leakage followed $m$ pair-preserving deletions and left
+$k$ tail axes, the formally sufficient estimate and its sum would be
+\[
+ O_{r,h}(\kappa_r^m r^{-k/2}),\qquad
+ O_{r,h}\!\left(d\max(\kappa_r,r^{-1/2})^d\right).
+\]
+The first-leakage selector is,
+however, a cross-role Schur multiplier rather than a source or range
+projection.  For balanced coefficients $c_\nu=\varepsilon_\nu/L$ on one
+fixed collision kernel, the unfiltered sum is zero and
+$\sum|c_\nu|^2=L^{-1}$, whereas the selector
+$\chi_\nu=\1_{\{\varepsilon_\nu=1\}}$ retains
+$\sum\chi_\nu c_\nu=1/2$.  This finite stress is not physical; it proves
+that a uniform operator-valued or Schur-multiplier version of the collision
+estimate is the exact additional input needed for the tempting stopping
+argument.
+\end{theorem}
+
+\begin{theorem}[small-fiber zero and fixed separated-suffix closure,
+\R{506}]\label{thm:separatedsuffix}
+Let an inner address letter $\alpha:O\to[r]$ be surjective, let its lower
+tail assignment be injective, and let $\theta$ be the next outer letter.
+For every fiber $F$ of $\alpha$ with $|F|<r$, the polarized face formula is
+\[
+ J_a^*\prod_{x\in F}J_{(\theta(x),\psi(x))}f_x
+ =\1_{\{\theta|_F\equiv a\}}
+      \prod_{x\in F}J_{\psi(x)}f_x.
+\]
+Hence, if one small $\alpha$-fiber is $\theta$-monochromatic with color
+$a$, a nonzero completed coefficient forces every other small fiber to be
+monochromatic with that same color.  This is an ordered use of the physical
+face identity; no adjacent limits are interchanged.
+
+The resulting finite automaton is explicit.  With
+\[
+\begin{split}
+ d_r&=\sum_{j=0}^r(-1)^j\binom rj(2(r-j)-1)!!,\\
+ u_r&=r!d_r,\qquad
+ v_r=r!2^r\binom r2,\qquad
+ w_r=2^r\binom r2,\\
+ L_r&=\max\{u_r+v_r+w_r,r^{r+2}\},\qquad
+ \gamma_r=\frac{\sqrt{r+L_r}}{r^{r-1}},
+\end{split}
+\]
+one has $\gamma_r<1$ for every $r\geq5$.  Here $u_r$ counts all-two
+successors disjoint from a fixed matching, $v_r$ counts the only surviving
+heavy profile $(r,2,1,\ldots,1)$, and $w_r$ counts the sole proper-image
+state, namely two fibers of size $r$.  The other heavy profile
+$(r+1,1,\ldots,1)$ cannot split every matching edge; a light surjection can
+occur only as the outermost nonconstant letter.  In the proper-image state
+both $r$-point fiber sets must be physical axis lines and a nonconstant
+successor only relabels the same two blocks.
+
+Fix $\ell$.  For the aggregate over every oriented history whose innermost
+$\ell$ address digits already distinguish all $2r$ occurrences, these
+zeros leave at most
+\[
+ C_{r,\ell}(d+1)(r+L_r)^{d-\ell}
+\]
+possible histories.  The single-cochannel Hilbert--Schmidt budget therefore
+gives
+\[
+ |D_{d,\ell}^{\mathrm{sep}}|
+ \leq C_{r,h,\ell}\sqrt{d+1}\,\gamma_r^d
+ \longrightarrow0.
+\]
+At $r=5$, $(u_5,v_5,w_5)=(65280,38400,320)$ and
+$\gamma_5<0.517$.  Thus the number of heavy, proper-image, or other
+exceptional letters is unrestricted in this theorem.  The remaining
+histories are exactly those for which the least injective innermost suffix
+has length tending to infinity with $d$; before that separation, the
+history-dependent collision masks of \R{505} reappear.
+
+The first-separation ledger is more precise.  If $\ell$ is the least
+injective suffix length and the suffix of length $\ell-1$ has $v$ equality
+blocks, one application of the global Hilbert--Schmidt budget gives
+\[
+ |D_{d,\ell,v}|
+ \leq C_{r,h,v}\sqrt{d+1}\,
+ r^{(1-r)d}r^{v\ell/2}(r+L_r)^{(d-\ell)/2}.
+\]
+Writing $b_r=r+L_r$ and
+\[
+ \delta_r=\log\frac{r^{2r-2}}{b_r},\qquad
+ \tau_r=\frac{\delta_r}{\delta_r+\log r},
+\]
+this annihilates every $v\leq2r-3$ sector without a restriction on
+$\ell$, every $v=2r-2$ sector except possibly when $d-\ell=O(\log d)$,
+and the $v=2r-1$ sector whenever
+$\ell\leq(\tau_r-\varepsilon)d$.  Numerically,
+$\tau_5>0.451$, $\tau_6>0.580$, and $\tau_7>0.643$.  Thus the unresolved
+part is confined to the late one--two-collision chamber, rather than to an
+arbitrary positive-density family of exceptional letters.
+\end{theorem}
+
+\begin{theorem}[late-collision nuclear decay, \R{516}]
+Let $\pi$ be the equality partition of the innermost $\ell-1$ digits of
+an oriented occurrence history, put
+\[
+ v=|\pi|=2r-q<2r,
+\]
+and suppose that the next digit makes the suffix injective.  For a physical
+target role $a$, let $c_a(\pi)$ be the number of $\pi$-blocks crossing the
+target--remote cut.  If $t$ is the number of nonsingleton blocks, then
+\[
+ \sum_{a<r}c_a(\pi)
+ \leq\sum_{B\in\pi,\ |B|\geq2}|B|=q+t\leq2q.
+\]
+Thus, for $r\geq5$, some target role satisfies
+$c_a(\pi)\leq q-1$.  In that orientation the normalized one-digit tensor
+which is constant on every $\pi$-block has exact nuclear norm
+\[
+ r^{(v+c_a(\pi))/2-r}
+   =r^{-(q-c_a(\pi))/2}\leq r^{-1/2}.
+\]
+
+The common suffix tensorizes this loss.  Requiring its kernel to be
+exactly $\pi$ is injectivity on the quotient blocks; partition-lattice
+M\"obius inversion makes this a Schur multiplier of norm at most $v!$,
+independent of $d$ and $\ell$.  The one separating digit has nuclear norm
+at most $r$, and every unrestricted outer digit has nuclear norm one.
+Pairing the resulting whole mask with one already completed ordered lift
+of the physical pair cochannel gives
+\[
+ |D_{d,\ell,\pi}|
+ \leq 2^{r/2}r v!\,\|h\|_2^{2r}r^{-(\ell-1)/2}.
+\]
+No chronological limits are exchanged, and no separate contraction is
+charged to each history.
+
+Combining this late estimate with the early first-separation estimate in
+\cref{thm:separatedsuffix}, and taking
+\[
+ \theta_r=\frac{\delta_r}{\delta_r+2\log r},\qquad
+ \kappa_r=\frac{\delta_r\log r}
+                 {2(\delta_r+2\log r)},
+\]
+gives the complete disjoint-endpoint bound
+\[
+ |D_d|\leq C_{r,h}\sqrt{d+1}\,e^{-\kappa_r d}\longrightarrow0.
+\]
+Together with the source-incidence theorem \R{478}, which already removes
+every sector using fewer than $2r$ complete addresses, this closes the
+entire quadratic pair endpoint for every marked proper-product row of
+arity $r\geq5$.  Equivalently, the physical complete-grid Gaussian moment
+theorem now extends through degree $2r$ for this marked row.
+\end{theorem}
+
+Three independent reconstructions, \R{511}, \R{514}, and \R{517}, audit the preceding
+factorization.  They verify that the equality selectors are disjoint
+row--column rectangle Schur idempotents of norm one, that exact-kernel
+M\"obius inversion costs at most $v!$, that the ordered/unordered lift has
+the fixed factor $2^{r/2}$, and that the unrestricted outer tensor has
+nuclear norm one.  In particular, no future matching correction is present:
+the mask is paired once against one already completed physical cochannel.
+All three reconstructions recover the same exponential endpoint decay;
+\R{517} also checks the conversion to the pair-flat coefficient $K_d$ and
+the early/late exponent optimization line by line.
+
+\begin{theorem}[first post-quadratic closed load, \R{520}/\R{523}]
+Let $r\geq6$, let $(\eta_d)$ be a marked proper-product physical hierarchy,
+and let $h$ be bounded and centered.  Put
+\[
+ S_d=A_{[d]}h,\qquad \sigma^2=\|h\|_2^2,
+ \qquad Q_d=S_d^2-\sigma^2,
+ \qquad P_d=S_d^3-3\sigma^2S_d-\mathbb E S_d^3.
+\]
+For every marked role $a$,
+\[
+ \Delta_{\eta_{d+1}}
+   (P_d\text{ at }a,(Q_d)_{i\ne a})\longrightarrow0.       \tag{18.1}
+\]
+The statement is fully polarized in the bounded payloads.
+
+The only critical cell term in (18.1) uses three distinct cells in the
+marked role and two distinct cells in every other role.  Rerooting at a
+pair role gives a cochannel with Hilbert--Schmidt budget $O(N_d^2)$.  The
+triple synthesis is an isometry for $r>6$; at $r=6$ its Gram operator is a
+direct sum of complementary-triple blocks and has norm at most two.  Every
+repeated-source sector is removed by the canonical injection theorem
+through degree $2r$.
+
+For the disjoint sector the recurrent inner profile is
+$(3,2,\ldots,2)$.  At $r=6$ its exact active successor count is
+\[
+ 114307200+32313600+2880=146623680<6^{11}.
+\]
+For every $r\geq7$ the corresponding normalized profile bounds decrease.
+The pair-target Hilbert--Schmidt threshold is $r^{2r-1}$.  If the common
+suffix has equality partition $\pi$, the same target-averaging argument as
+in \R{516} chooses a pair role with
+\[
+ c_a(\pi)\leq\left\lfloor\frac{2q}{r-1}\right\rfloor
+              \leq q-1,
+ \qquad q=2r+1-|\pi|,
+\]
+so each equality digit has nuclear norm at most $r^{-1/2}$.  The early and
+late bounds therefore give
+\[
+ |D_d^{(3,2,\ldots,2)}|
+   \leq C_{r,h}\sqrt{d+1}\,e^{-\kappa_rd}\longrightarrow0.
+\]
+
+In the exact one-row cumulant expansion the sole new no-singleton load at
+degree $2r+1$ is $(3,2,\ldots,2)$, and
+\[
+ \kappa_{2r+1,d+1}
+ =r^{1/2-r}\kappa_{2r+1,d}
+  +\frac{(2r+1)!}{3!(2!)^{r-1}r^{(2r+1)/2}}
+      \sum_{a<r}M_{a,d}+o(1),                       \tag{18.2}
+\]
+where $M_{a,d}$ is the interaction in (18.1).  Every singleton profile is
+removed using only the already proved moment range through degree $2r$.
+Since $|r^{1/2-r}|<1$, (18.1)--(18.2) prove all joint Gaussian moments
+through total degree $2r+1$.
+\end{theorem}
+
+The independent line-by-line audit \R{524} reconstructs the polarized
+triple Gram blocks, the moving-payload Banach--Steinhaus step, all repeated
+incidence exponents, the exact transition recurrence, the pair-target
+$r^{2r-1}$ threshold, and the late M\"obius--Schur mask.  It reproduces the
+integer count above and accepts the theorem.  The one omitted elementary
+line in the first draft---checking both branches of
+$\max\{T_r,r^{r+3}\}$---has been inserted in the source note.
+
+\begin{proposition}[the excess-two profile entropy and its typed boundary,
+\R{525}]
+At $r=6$ and degree fourteen the no-singleton profiles are
+\[
+ A=(4,2,2,2,2,2),\qquad B=(3,3,2,2,2,2).
+\]
+Their crude active row counts,
+\[
+ 2278518720,\qquad2551262400,
+\]
+both exceed $6^{12}$.  Nevertheless, the exact eleven-state profile
+domination matrix $M_{14}$ has the positive integer certificate
+\[
+ M_{14}w\leq1902000000,w<6^{12}w,
+\]
+where
+\[
+ w=(1006,1001,1001,1001,1001,1000,1001,
+       11252,12378,1001,20208)^{\mathsf T}.
+\]
+Thus the realignment-safe normalized profile radius is at most
+\[
+ \frac{1902000000}{6^{12}}=0.8737667375\ldots<1.
+\]
+An independent orbit-quotient calculation of all nine pair-target
+alignment masks gives local nuclear norm below one; the worst actual value
+is $0.942018554\ldots$, with the rigorous rational upper certificate
+$279418/279936<1$.  Local nuclear losses alone do not tensorize under
+joint row--column state realignment, but the weighted profile certificate
+does.
+
+Profile $B$ involves only pair and triple syntheses and therefore has a
+fixed Hilbert typing cost.  Profile $A$ additionally requires
+\[
+ K_{4,d}\delta_F=\prod_{u\in F}J_uh,
+ \qquad F\in\binom{[6]^d}{4}.
+\]
+The methods available at the stage of \R{525} did not prove the bound
+\[
+ \sup_d\|K_{4,d}\|<\infty,
+\]
+because two four-sets can have a union of seven or eight cells.  Thus
+\R{525} isolated multiplicity four as a typed cochannel boundary rather
+than an entropy boundary.  That boundary is subsequently resolved by
+\R{528} below.
+At multiplicity five the exact small-profile principal matrix has minimum
+row sum $18036316806>6^{13}$, so that later one-target support mechanism is
+genuinely supercritical.
+\end{proposition}
+
+\begin{theorem}[excess-two closure above the first arities, \R{526}]
+For every marked proper-product physical hierarchy of arity $r\geq8$, the
+two degree-$2r+2$ critical interactions with loads
+\[
+ (4,2,\ldots,2),\qquad(3,3,2,\ldots,2)
+\]
+tend to zero, in every marked orientation and polarized bounded payload.
+Consequently all joint Gaussian moments extend through total degree
+$2r+2$.  The two-triple interaction alone also vanishes at $r=7$.
+
+The four-cell synthesis is the only new Hilbert component.  At $r=8$ its
+Gram operator consists of identity blocks and complementary four-subsets
+of one eight-point axis line, so
+\[
+ \|K_{4,d}\|\leq\sqrt2.
+\]
+For $r\geq9$ every union of two four-sets is subcritical and $K_{4,d}$ is
+an isometry.  Repeated-source patterns require only the already proved
+moment range through $2r+1$.
+
+The complete recurrent alphabet consists of the two profiles above, seven
+heavy surjections, and the proper profiles $(r+2,r)$ and $(r+1,r+1)$.
+Counting every map with one of these profiles, and all constant letters,
+gives
+\[
+ L_7=647824247077<7^{14}=678223072849.
+\]
+Exact consecutive-ratio formulae show $L_r<r^{2r}$ for every $r\geq7$;
+$r^{2r}$ is precisely the pair-target Hilbert--Schmidt threshold.  The
+common-suffix target satisfies
+\[
+ c_a(\pi)\leq\left\lfloor\frac{2q}{r-2}\right\rfloor
+             \leq q-1,
+\]
+and therefore again loses $r^{-1/2}$ per equality digit.
+
+The quartic role reduction retains the exact skew one-cell projection
+\[
+ N^{-2}\{(X^4-\mu_4)-6\sigma^2(X^2-\sigma^2)
+            +4(N-1)\mu_3X\},
+\]
+whose summed norm is $O(N^{-1/2})$.  Singleton profiles nevertheless
+decay because rerooting at the heavy role contributes
+$N^{(2-r)/2}$ and the remaining H\"older moment has degree at most
+$r+4\leq2r+1$.  This skew term and the complete eleven-profile alphabet
+were both checked in an independent re-audit.
+\end{theorem}
+
+\begin{theorem}[first-arity excess-two closure and the low-cardinality
+gap, \R{528}/\R{533}]
+Let $r\geq4$.  In every marked proper-product physical hierarchy, a
+centered correlation on $k$ distinct persistent cells vanishes whenever
+\[
+ r<k\leq2r-3.                                      \tag{18.3a}
+\]
+Consequently, for the four-cell synthesis
+\[
+ K_{4,d}\delta_F=\prod_{u\in F}J_uh_u,
+ \qquad F\in\binom{[r]^d}{4},
+\]
+with arbitrary normalized bounded centered polarized payloads, one has
+\[
+ \|K_{4,d}\|^2\leq7\quad(r=6),
+ \qquad
+ \|K_{4,d}\|^2\leq5\quad(r=7),                    \tag{18.3b}
+\]
+uniformly in the depth.
+
+For (18.3a), group the cells by the innermost slab.  Fewer than $r$
+occupied slabs factor; either there is only one slab and the induction
+descends, or one factor contains fewer than $r$ centered cells and is
+zero.  If all $r$ slabs are occupied, choose a singleton slab as target.
+Every slab load is at most $r-2$.  The forward common-word identity puts
+the target response in $\bigotimes_{i\ne a}J_vH_0$, while a heavy remote
+slab contains between two and $r-2$ cells and has zero projection onto
+$J_vH_0$.  This proves (18.3a) without interchanging row limits.
+
+At $r=6$, two distinct four-cell columns have nonzero Gram block only if
+they lie in a degree-six component inside one six-point axis line, or in a
+degree-one external complement matching.  At $r=7$, the only nonzero
+off-diagonal components have degree four inside a seven-point axis line.
+The operator-valued Schur test gives (18.3b), including arbitrary
+polarizations.
+
+The centered fourth Appell polynomial has the essential correction
+\[
+ R_4(S)=S^4-6\sigma^2S^2-4\mu_3N^{-1/2}S+3\sigma^4
+ -\mathbb E[ S^4-6\sigma^2S^2-4\mu_3N^{-1/2}S+3\sigma^4].
+                                                            \tag{18.3c}
+\]
+Its repeated-cell remainder has $L^2$ norm $O(N^{-1/2})$; the sole
+$r=6$ six-cell exception consists of $O(dN)$ axis splittings and is still
+negligible.  Combining (18.3b) with the exact certificate
+\[
+ M_{14}w\leq1902000000\,w<6^{12}w                 \tag{18.3d}
+\]
+and the fixed pair-target late mask makes both degree-fourteen profiles
+$(4,2^5)$ and $(3,3,2^4)$ vanish at $r=6$.  The lower-triangular cumulant
+recursion therefore gives all joint Gaussian moments through degree
+fourteen.  The same argument, together with the address count in
+\R{526}, gives all joint Gaussian moments through degree sixteen at
+$r=7$.  Thus every marked arity $r\geq6$ is now covered through total
+degree $2r+2$.
+
+The independent audit \R{533} checked the slab orientation, every Gram
+intersection type, the Appell coefficients, the integer PF certificate,
+all repeated-incidence exponents, the fixed suffix-target choice, and the
+cumulant recursion.  It found no circular use of the moment being proved.
+\end{theorem}
+
+\begin{theorem}[low-load synthesis and the two-axis endpoint,
+\R{535}/\R{537}/\R{538}]
+For every $2\leq\ell\leq r-2$, the polarized persistent-cell synthesis
+satisfies the depth-uniform estimate
+\[
+ \|K_{\ell,d}\|^2\leq1+D_{r,\ell},
+ \qquad D_{r,\ell}\leq3^\ell.                       \tag{18.3e}
+\]
+Indeed, after expanding products on shared cells, every nonzero
+off-diagonal Gram block must be supported on one complete $r$-point axis
+line.  If $j=|F\cap G|$, then
+\[
+ e_j=r-2\ell+2j,\qquad a_j=|F\cap L|=r-\ell+j,
+\]
+and a nested pair $E\subset A=F\cap L\subset F$ forces $G$.  This gives
+the finite row degree in (18.3e), and the operator-valued Schur test gives
+the polarized statement.
+
+At the first excluded size, every nonzero centered correlation on exactly
+$2r-2$ distinct cells is supported on
+\[
+ L\mathbin\triangle L',                              \tag{18.3f}
+\]
+where $L,L'$ are coordinate-axis lines of different directions meeting at
+one cell.  It follows that
+\[
+ \|K_{r-1,d}\|^2\leq d+D_r.                         \tag{18.3g}
+\]
+Hard tensor parity gives the matching lower bound
+$\|K_{r-1,d}\|^2\geq d$, so the norm growth is optimally
+$\Theta_r(\sqrt d)$.  At $r=6$ the complete overlap ledger sharpens this
+to
+\[
+ \|K_{5,1}\|^2\leq6,qquad
+ \|K_{5,d}\|^2\leq1+\max\{d+4,7\}\quad(d\geq2).    \tag{18.3h}
+\]
+Thus the five-cell physical factor at degree fifteen is polynomial and
+cannot by itself defeat a strict exponential address gap.  The existence
+of that address gap is a separate question.  The independent audit
+\R{538} checked the full block support and finite incidence tables.
+\end{theorem}
+
+\begin{proposition}[degree-fifteen orbit quotient and exact scalar
+boundary, \R{536}]
+At $r=6$, the degree-fifteen no-singleton profiles are
+\[
+ C=(5,2^5),\qquad D=(4,3,2^4),\qquad E=(3,3,3,2^3).
+\]
+The exact $S_6$ orbit quotient was computed for all sixteen placements of
+a physical pair target.  In the recurrent $C/D/E$ sublanguage, thirteen
+masks have normalized trace norm below one, while
+\[
+ \begin{aligned}
+  \|K_{D,\mathrm{distinct},2}\|_1&>1.030559085,\\
+  \|K_{E,3+2}\|_1&>1.001096091,\\
+  \|K_{E,\mathrm{distinct},2}\|_1&>1.089466867.
+ \end{aligned}                                      \tag{18.3i}
+\]
+All inequalities are certified by integer characteristic polynomials,
+disjoint rational root intervals, and rational square-root bounds.
+
+Fixed-target averaging cannot remove (18.3i).  Explicit pairs of exact
+partitions form legal recurrent two-cycles and keep every physical pair
+target in a supercritical alignment.  The certified products of local
+lower bounds over all pair roles are respectively
+\[
+ 1.094251345\ldots,qquad1.127954509\ldots,qquad
+ 1.293129683\ldots                                  \tag{18.3j}
+\]
+for physical profiles $C,D,E$.  Independently, the positive support
+quotient is
+\[
+ M_{15}^{\rm small}=
+ \begin{pmatrix}
+ 910972806&8787744000&8337600000\\
+ 1044610560&9911687046&9318205440\\
+ 1172931840&11067114240&10358072646
+ \end{pmatrix},                                     \tag{18.3k}
+\]
+and its normalized spectral radius is
+$1.625156163\ldots>1$.  Because the exact-state refinement has this
+equitable quotient, no positive diagonal support weighting can reduce its
+radius below the pair-target threshold $6^{13}$.
+
+Thus scalar local nuclear norms, fixed-target averaging, and positive
+realignment-safe support weights do not establish degree fifteen.  This
+does not exclude a simultaneous operator-valued cancellation using the
+compatibility of all physical cochannel flattenings.
+\end{proposition}
+
+\begin{proposition}[exact rematching multiplication defect,
+\R{518}/\R{521}]
+Let $B_{[d]}y$ be the common-word response statistic and $D_{[d]}y$ its
+independently rematched chaos, with $N=r^d$ and $s=r-1$.  The canonical
+partial isometry $V_{[d]}$ satisfies the exact linear relation but not a
+multiplicative one:
+\[
+ V_{[d]}\bigl((B_{[d]}y)(B_{[d]}z)\bigr)
+   =N^{-1/2}D_{[d]}\Pi_{\mathrm{top}}(yz).           \tag{18.3}
+\]
+For a unit real $y$, the two-word part of the common square has squared
+norm
+\[
+ 2(1-N^{-1})\|y\|_2^4.
+\]
+The maximal blockwise unital completion has an order-one sign-tensor square
+defect; for an $s$-fold response its limiting squared defect is
+\[
+ 3^s-1-2^s+(2^{s/2}-\sqrt2)^2>0.
+\]
+Thus the quadratic endpoint theorem controls one fully contracted flat
+coefficient, not the square-sector norm needed for a positive unital
+rematching.
+
+For $N$ Cartesian copies, let $\mathcal S_N$ be the sigma-field generated
+by every separate-role empirical average.  Separate permutation averaging
+gives the exact regression
+\[
+ \mathbb E(B_Ny\mid\mathcal S_N)=N^{(1-s)/2}D_Ny,
+ \qquad
+ \operatorname{dist}(B_Ny,L^2(\mathcal S_N))^2
+ =(1-N^{1-s})\|y\|_2^2.                             \tag{18.4}
+\]
+Hence even complete Gaussian moment information does not make the common
+response measurable from the independent empirical field.
+\end{proposition}
+
+\begin{theorem}[exact physical diagonal extractor and conditional-star
+cost, \R{534}]
+Fix one target role $a$ in an arity-$r=s+1$ literal hierarchy, let
+$W_d=[r]^d$, and let $M_{a,v}=\bigotimes_{i\ne a}J_{v_i}$.  For every
+coefficient array $c\in\ell_2(W_d^s)$ and every algebraic top payload $y$,
+the physical cochannel satisfies the exact finite-depth identity
+\[
+ C_{a,d}^*\sum_{v\in W_d^s}c(v)M_{a,v}y
+ =\sum_{u\in W_d}c(u,\ldots,u)J_uC_{a,0}^*y.        \tag{18.4a}
+\]
+Thus every off-diagonal address arm is annihilated before any limit is
+taken.
+
+For the unit common and flat address arrays, (18.4a) gives
+\[
+ \mathbb E(F_d\mid\text{target})=Z_d,qquad
+ \mathbb E(G_d\mid\text{target})=\beta_dZ_d,qquad
+ \beta_d=r^{-d(r-2)/2}.                              \tag{18.4b}
+\]
+In the grouped $m$-arm conditional star, every rematched arm therefore
+costs one factor $\beta_d$ in every bounded multilinear moment.  Moreover,
+the unbiased replica reconstruction has the exact error
+\[
+ \left\|\frac1{m\beta_d}\sum_{\alpha=1}^mG_d^\alpha-Z_d\right\|_2^2
+ =\frac{\|y\|_2^2-\beta_d^2\|C_{a,0}^*y\|_2^2}
+        {m\beta_d^2}.                                \tag{18.4c}
+\]
+Hence cancelling the loss requires $m\gg r^{d(r-2)}$.  Binary Hellinger
+and Gaussian posterior models attain the same threshold even for nonlinear
+decoding.  The grouped star is formed after completing depth $d$; it is
+not the interleaved hierarchy of the amplified row.  Accordingly
+(18.4a)--(18.4c) are an exact origin-preserving attenuated comparison, not
+an unattenuated positive rematching theorem.
+\end{theorem}
+
+\begin{proposition}[conditional-square box and replica-tail audits,
+\R{519}/\R{522}]
+Iterated rerooted conditional squares produce true $|c|^2$ diagonals only
+on repeated-address sectors.  The resulting positive box completion is a
+norm square, but \R{516} makes it tend to zero; the interleaved
+chronological square cannot be replaced by a grouped square.
+
+Conversely, every finite conditional-iid replica cloud of a proper-product
+off-diagonal cluster can be realized along one ordinary separated orbit
+row.  In the infinite replica law the tail is exactly the random kernel
+$\kappa_x$.  If $R_{N,h}$ shifts the first $N$ replica blocks by a fixed
+nonzero $h$, then
+\[
+ \operatorname{Hel}(\nu,(R_{N,h})_*\nu)=c_h^N,
+ \qquad c_h=\operatorname{Hel}(\kappa_x,\kappa_{T^hx}).          \tag{18.5}
+\]
+Kernel constancy is equivalent to uniform contiguity of these prefix-shifted
+laws.  Finite graph origin alone does not supply that contiguity: the full
+state graph joinings for different labelled time vectors are generally
+mutually singular.  Formula (18.5) is therefore an exact origin-sensitive
+criterion, not yet an implication from mixing.
+\end{proposition}
+
+The independent audit \R{501} verifies that all coefficients used in
+\cref{thm:alltwodecay} are entries of one chronological cochannel, that the
+all-two alphabet and the $2^r$ orientation multiplicity are exact, and that
+the only omitted factor in the unit-payload notation is the fixed constant
+$\|h\|_2^{2r}$.  It also shows why support counting alone cannot settle the
+remaining sector: with
+\[
+ q_r=r^{2r}-\frac{(2r)!}{2^r}-r>r^{2r-2},
+\]
+one fixed injective suffix and one transverse letter permit
+$q_r^{d-O(1)}$ locally admissible exceptional prefixes.  This is a sharp
+support stress, not a nondecaying physical cochannel.
+
+\begin{theorem}[Boolean quadratic attenuation under commuting faces,
+\R{498}]\label{thm:booleanattenuation}
+All finite ordered quadratic face variables can legally be placed in one
+zero-face direct-limit law.  If $S,T$ are finite sets of address axes,
+$\alpha=r^{-1}$, $\sigma^2=\|h\|_2^2$, and
+$\kappa_4=\|h\|_4^4-3\sigma^4$, then
+\[
+ \langle q_S,q_T\rangle
+ =2\sigma^4\alpha^{|S\triangle T|}
+  +\kappa_4\alpha^{|S\cup T|}.
+\]
+Suppose, in addition, that these faces form a genuine Boolean commuting
+filtration, that the regression
+$E(q_{S\cup\{a\}}\mid\mathcal F_S)=\alpha q_S$ holds on every Boolean
+edge, and that both cochannel face identities hold on every inclusion.
+Then exact M\"obius components have squared norms
+\[
+ \gamma_k=2\sigma^4(1-\alpha^2)^k
+ +\kappa_4[\alpha(1-\alpha)]^k,
+\]
+and union-support preservation by the cochannel gives
+\[
+ |\langle Cq_S,q_S^{\otimes(r-1)}\rangle|
+ \leq C_{r,h}\theta^{|S|}+O_{r,h}(\alpha^{|S|/2}),
+ \quad
+ \theta=\alpha^r+
+ \sqrt{(1-\alpha^2)(1-\alpha^{2(r-1)})}<1.
+\]
+The physical ordered hierarchy supplies this regression and the two
+cochannel identities only when the new axis is chronologically outermost.
+Promoting them to an interior Boolean edge would interchange filtered
+limits and is precisely the obstruction in \R{495}.  The covariance Gram
+formula alone does not create commuting conditional expectations; thus the
+displayed attenuation is a conditional closing theorem, not an unlicensed
+axis swap.
+\end{theorem}
+
+\begin{proposition}[typed two-axis grid identity, \R{500}]
+Let a hard perfect-secret factor of a proper-product line cluster be written
+as $d(x_s)=F(x_0,\ldots,x_{s-1})$.  In the forward ordered two-axis sum grid,
+condition on the iid open $s\times s$ corner $A$.  The column completions
+$C_j$ are conditionally independent with their literal line kernels,
+whereas the row completions $R_i$ retain a synchronized same-stage coupling
+$\rho_A$.  The common bottom-right cell gives exactly
+\[
+ F(C_0,\ldots,C_{s-1})=F(R_0,\ldots,R_{s-1})
+ \quad\hbox{a.s.}
+\]
+or, for every bounded $\phi$,
+\[
+ \int\phi(F(c))\prod_j\kappa_{A_{\cdot j}}(dc_j)
+ =\int\phi(F(r))\rho_A(dr).
+\]
+The row marginals become the line kernels only after the other corner rows
+are averaged; replacing $\rho_A$ by their relative product is not a
+consequence of the ordered grid.  Ordered multiplication on $S_3$ gives an
+explicit positive, proper-product, all-face-cochannel hierarchy with a
+nonzero iid-medial defect, but it fails the same-one-$T$ graph recursion.
+Thus the proved one-generator datum is the lifted synchronized identity,
+not an independent-resampling law.
+\end{proposition}
+
+\begin{proposition}[excluded-axis defect in top-matching symmetrization,
+\R{497}]
+Averaging the identical-payload top role pairing over all labeled perfect
+matchings is exact at the unfiltered finite stage.  The physical disjoint
+address mask is not axis symmetric, however: it tests injectivity after
+omitting the top matching.  If $K$ is the exact equality-state transition
+matrix of \R{485} and $n_r=(2r)!/2^r$, the normalized $\ell_1$ norm of the
+difference between two excluded-axis masks is
+\[
+ 2r^{-rd}\sum_{k=1}^r
+ (K^{d-2})_{r,k}K_{k,0}(n_r-K_{k,0}).
+\]
+A literal two-axis odd-cycle history already has excluded-axis indicators
+$(1,0,1)$.  Moreover the displayed mask norm has a contribution growing
+like
+\[
+ C_r\left(\frac{r!(2r-3)!!}{r^r}\right)^d,
+\]
+whose base is $4.032$ at $r=5$; averaging over every omitted axis loses
+only a factor $d+1$.  Hence one cannot pass the R-478 collision estimate
+through the symmetrized injectivity mask by an absolute-value argument.
+This is not signed physical nondecay: \cref{thm:alltwodecay} separately
+uses the one-cochannel Hilbert--Schmidt budget to annihilate the physical
+constant/all-two aggregate.
+\end{proposition}
+
+\begin{proposition}[complete rematching frame, \R{449}/\R{453}]
+In the $s$-role hard-parity cell stress with $N$ independent columns, let
+$X_0$ be the normalized aligned parity sum and let $D$ be the product of
+the $s$ normalized role sums.  If $\mathcal A$ is the sigma-algebra of all
+aligned column parities, then
+\[
+ \E(D\mid\mathcal A)=N^{(1-s)/2}X_0.
+\]
+Thus even the entire nonlinear aligned sigma-algebra sees $D$ only with
+the exact attenuated coefficient.
+
+If the word set is identified with a finite abelian group $G$, the
+translation rematchings
+\[
+ X_\delta=N^{-1/2}\sum_{u\in G}
+       \prod_{j=1}^s\xi_{j,u+\delta_j},
+ \qquad \delta_1=0,
+\]
+form an orthonormal family of cardinality $N^{s-1}$ and satisfy
+\[
+ D=N^{(1-s)/2}\sum_{\delta\in G^{s-1}}X_\delta.
+\]
+The physical adjoint channel retains only $\delta=0$.  Common depth-axis
+permutations preserve equal word type and capture only
+$O_{r,s}(d^{-(r-1)(s-1)/2})$ of the independent energy.  Even if all
+translations are supplied as positive automorphisms, their convex Markov
+average retains the coefficient $N^{(1-s)/2}$; the normalized Hilbert
+superposition is not unital.
+\end{proposition}
+
+\begin{theorem}[conditional-square arity and information recursion,
+\R{425}/\R{448}]
+Disintegrate a proper-product joining at one anchor and take two
+conditionally independent remote replicas; after deleting the anchor the
+result is a nonproduct proper-product joining of arity
+\[
+ r'=2(r-1).
+\]
+It is an ordinary off-diagonal cluster of the same automorphism along a
+new pairwise-separated row.  Iteration gives
+$r_n=2^n(r_0-2)+2$.
+
+For the leaf conditional operators, the exact factorization
+\[
+ J'_{\varepsilon,b}=\tau(I_B\otimes J_a)J_b
+\]
+implies $\Gamma_{n+1}\le\Gamma_n^2$ for the squared maximal-correlation
+parameter.  In finite alphabets a soft channel therefore loses information
+superexponentially, while an attained norm-one vector must already have
+been a hard common factor before the lift.  On a general standard space,
+norm one may be unattained; countably many noisy-parity modes with
+parameters increasing to one give the exact stress.
+\end{theorem}
+
+\begin{corollary}[marked-row even-arity reduction, \R{510}]
+If a twofold-mixing automorphism fails multiple mixing, then the same
+automorphism has a nonproduct proper-product off-diagonal cluster at some
+even arity $R\geq6$.  A least failure supplies the initial proper-product
+cluster, and anchor deletion after a conditional square gives
+\[
+ 3\longmapsto4\longmapsto6,\qquad
+ 4\longmapsto6,\qquad r\longmapsto2(r-1).
+\]
+Every step is realized by an ordinary pairwise-separated row of powers of
+the original $T$.
+
+The hypotheses of \R{438}--\R{506} are properties of this one marked row:
+properness of all of its strict marginals, its literal one-$T$ graph
+origin, and twofold mixing of $T$.  Their proofs do not require the new
+arity to be the global least failed order.  Consequently a theorem which
+excludes the remaining late-collision endpoint for every marked
+proper-product row of even arity $R\geq6$ automatically covers original
+failures of orders three and four as well.
+
+For comparison, the local separated-suffix calculation extends to $r=4$.
+The pair synthesis family has Bessel bound two and the exact nonterminal
+transition matrix is
+\[
+ \begin{pmatrix}
+ 1444&0&2304&96\\
+ 0&244&720&60\\
+ 0&96&148&12\\
+ 0&0&0&16
+ \end{pmatrix}.
+\]
+Its spectral radius is $1444<4^6$, hence its Hilbert--Schmidt base is
+$38/64$.  At $r=3$ the analogous radius is
+$86.040168\ldots>3^4$; the origin-preserving lift to arity six avoids both
+small-arity exceptions.
+\end{corollary}
+
+Finally, the entropy amplification has a rate-free exact form.  For a
+finite partition witness with one-copy top information $\delta$, entropy
+$h$, $M$ translated copies, one-role temporal total correlation $R_M$, and
+full-role defect $D_M$, \R{454} proves
+\[
+ M\delta-R_M\le D_M\le Mh-R_M.
+\]
+Arbitrarily sparse translates can have $R_M=o(M)$, so linear information
+amplification is real.  On every fixed arithmetic time grid of a
+zero-entropy factor, however, $R_M=Mh-o(M)$ and hence $D_M=o(M)$.  The
+remaining entropy question is therefore a uniform innovation estimate
+against a growing past, not the existence of sparse amplification.
+
+\begin{theorem}[adaptive F\o lner innovation bound, \R{460}]
+Let $T$ have zero entropy and let $\alpha$ be a finite measurable
+partition.  For every $\varepsilon>0$ there is $K<\infty$ such that every
+finite $F\subset\mathbb Z$ satisfies
+\[
+ H(\alpha^F)\le \varepsilon |F|
+    +H(\alpha)\,|\partial_K^+F|.
+\]
+Moreover, for any two finite names $A^F,B^F$ and any sequentially exposed
+secret pairs $(U_j,V_j)$ measurable from them,
+\[
+ \sum_j I(U_j;V_j\mid U_{<j},V_{<j})
+ \le I(A^F;B^F)\le H(A^F).
+\]
+Thus translated unconditional defects cannot be added on a F\o lner
+carrier without paying the entropy of that carrier.  The estimate is
+uniform in $F$ after $\alpha$ is fixed, but it does not give one prediction
+radius for the moving joins of partitions attached to arbitrary separated
+tuples.  Sparse almost-independent sets may have zero density in every
+containing F\o lner hull; a zero-entropy mixing-of-all-orders Gaussian
+example realizes this boundary.
+\end{theorem}
+
+The arity lift also yields a useful, but carefully quantified, diagonal
+statement.  Iterating \R{425} gives genuine proper-product clusters of
+arities $r_n=2^n(r_0-2)+2$.  For each fixed degree $K$, choose $r_n>K$.
+Then the corresponding physical complete-grid polynomials satisfy
+\[
+ \kappa_k(A_{n,d}f_1,\ldots,A_{n,d}f_k)
+ =r_n^{d(1-k/2)}\kappa_k(f_1,\ldots,f_k),
+ \qquad 2\le k\le K.
+\]
+After an ordinary diagonal choice of finite graph stages this produces
+widely separated Koopman polynomials whose moments of every prescribed
+finite degree are arbitrarily close to Wick moments (\R{463}).  The
+joining and its response payload vary with $K$; the formula therefore
+does not identify one fixed common-word response with its independently
+rematched chaos.
+
+Rare-marker infinite divisibility does not provide an alternate endpoint
+(\R{471}).  With independent role gates the retained $r$th cumulant is
+$O(N^{1-r/2})$; a common gate which keeps a compound-Poisson top term has
+the exact pair discrepancy
+\[
+ q(1-q)(1-\varphi_i)(1-\varphi_j).
+\]
+After normalization, its square-dependence is
+$(1-q)/(Nq)$, and forcing that dependence to zero forces the top cumulant
+down at a positive power.  Compensated and stable variants obey the same
+positive L\'evy-axis obstruction.  A fixed Bernoulli extension supplies
+independent gates at separated role times; aligning one common gate would
+require observables depending on the moving row and is therefore not a
+legal fixed-observable argument.
+
+Taken together, these theorems leave one sharply specified physical
+frontier.  The complete-grid Gaussian law is now certified through degree
+$2r+2$ for every marked arity $r\geq6$.  At the next layer the new
+no-singleton profiles are
+$(5,2,\ldots,2)$, $(4,3,2,\ldots,2)$, and
+$(3,3,3,2,\ldots,2)$.  The endpoint five-cell synthesis at the first
+arity now has the sharp polynomial order $\Theta(\sqrt d)$, so their typed
+address automata are the next finite-depth question.  The exact scalar
+nuclear, fixed-target, and positive support mechanisms are supercritical
+on this layer (\R{536}); a simultaneous physical-cochannel cancellation is
+not decided by those computations.
+Independently, every linear,
+nonlinear-aligned, permutation, Fourier-charge, matrix-positive, and
+conditional-square rematching currently available pays the exact
+common-to-independent attenuation.  A closing argument must either control
+all higher closed incidence sectors with their physical typing, or obtain a
+genuinely origin-specific positive operation that realizes a nonattenuated
+rematching.
+
+\section{Additional theorem bank}
+
+This section collects further results used repeatedly in the search.  Each
+statement is independent of the unproved compatibility frontier.
+
+\begin{proposition}[collision-free Gram energy, \R{025}/\R{080}]
+If bounded remote products $F_m$ converge weakly to $F\ne0$, one may thin
+the rows so that every site in distinct retained rows is mutually separated
+and
+\[
+ \langle F_{m_j},F_{m_k}\rangle\longrightarrow\|F\|_2^2
+ \quad(j<k\to\infty).
+\]
+The resulting correlations have $2r-2$ sites.  With $q$ bounded cross-row
+matches, the exact number of separated clusters is $2(r-1)-q$; the
+least-order hypothesis evaluates the Gram energy only when the matching is
+complete.
+\end{proposition}
+
+\begin{proposition}[sunflower capacity, \R{060}/\R{163}]
+If $\|C_m\|_2,\|Z_{j,m}\|_2\le1$, all
+$\Re\langle C_m,Z_{j,m}\rangle\ge c+o(1)$, and all off-diagonal
+$\Re\langle Z_{j,m},Z_{k,m}\rangle\le\varepsilon+o(1)$, then
+\[
+ c^2\le \frac1M+\left(1-\frac1M\right)\varepsilon.
+\]
+Thus arbitrarily many asymptotically orthogonal petals with one fixed
+target force the target correlation to vanish.
+\end{proposition}
+
+\begin{proposition}[homoclinic passage and full-group limit, \R{054}]
+If cluster joinings are invariant under coordinate maps converging strongly
+to fixed maps, the cluster limit inherits that invariance.  For
+$Sx=T^{c(x)}x$ in the full group of a mixing $T$, with $E_j=\{c=j\}$,
+\[
+ U^{-n}U_SU^n\weakto\sum_j\mu(E_j)U^j
+ \quad(|n|\to\infty).
+\]
+It converges strongly to the identity only for $S=\operatorname{id}$.
+Hence the full group contributes no nontrivial element to an unbounded
+strong homoclinic group.
+\end{proposition}
+
+\begin{proposition}[orbit-cocycle mass transport, \R{021}/\R{165}]
+If a measurable orbit cocycle gives bijections
+$\phi_x:\Z\to\Z^d$, then for every $g\in\Z^d$,
+\[
+ \sum_{n\in\Z}\Pr(\phi_x(n)=g)=1.
+\]
+Consequently every fixed finite target shape has probability tending to
+zero along separated labels.  A uniformly positive incidence with
+arbitrarily deep dyadic simplices would force a cohomology reduction to one
+rank-one drift and is incompatible with a full-rank simplex.
+\end{proposition}
+
+\begin{proposition}[graph-bundle coboundary, \R{159}]
+A stationary probability bundle of actual $T$-graphs is invariant exactly
+when every relative coordinate cocycle is an integer coboundary.  Its
+partial sums are uniformly tight.  Two fixed endpoint orbit monomials
+therefore have only two tight source-time clusters; routing an $r\ge3$
+separated tuple through them has probability tending to zero.
+\end{proposition}
+
+\begin{proposition}[finite network completion, \R{059}]
+For every finite translated parity network and sufficiently small fixed
+soft coefficient, there is one strictly positive global sign law having the
+prescribed full-row coefficients, zero proper-row coefficients, and product
+law on any chosen endpoint pair.  An explicit finite Fourier correction
+uses dual functions for the finitely many exceptional row cell sets; its
+positivity bound is uniform in network size.  Hence no argument using only a
+fixed finite translated network can force the missing endpoint correlation.
+\end{proposition}
+
+\begin{proposition}[cellular filter law, \R{064}]
+For every nonmonomial binary Laurent polynomial $p$ and $|b|<1$, there is an
+explicit primitive finite-state Markov process with iid biased innovations
+$\Phi_pX$ and Fourier law
+\[
+ \widehat\mu(q)=
+ \begin{cases}
+ b^{\operatorname{wt}(s)},&q=ps,\\
+ 0,&q\notin(p).
+ \end{cases}
+\]
+Thus all translates of one check are iid biased, every proper subcheck has
+zero mean, and a binomial certificate of weight $C$ has sharp attenuation
+$b^C$.
+\end{proposition}
+
+\begin{proposition}[IP localization, \R{236}/\R{241}]
+For a mixing $T$, a fixed nonzero level set of a centered third correlation
+contains no root-proper IP set.  Along a separated finite-sums tail, an
+idempotent cluster is pairwise product after one application and fully
+product after two; idempotency identifies the two.  Thus every such IP hull
+contains block-IP configurations of arbitrarily small correlation, although
+it need not retain a prescribed bad color.
+\end{proposition}
+
+\begin{proposition}[induced-return dichotomy, \R{251}/\R{277}]
+For iid regenerative return gaps, deterministic gaps give only an affine
+rescaling of physical time.  If the gap law is nondegenerate, the maximal
+atom of the $n$-step roof sum tends to zero.  Hence a selector realizing an
+arbitrary exact escaping row has vanishing mass.  General inducing cannot
+be substituted, because mixing is not inherited in either direction without
+additional hypotheses.
+\end{proposition}
+
+\begin{proposition}[outside-face decoder, \R{272}]
+In the genuine same-sequence hierarchy, if $q$ is a bounded response on a
+fixed outside face and $H_1,\ldots,H_d$ are conditionally iid arms, the
+empirical decoder $D_d$ satisfies
+\[
+ \|D_d-q\|_2^2=\frac{M^s-\|q\|_2^2}{d}
+\]
+with the notation of the response channel.  For a full-rank noisy channel,
+the limit gives a common process factor.  Two conditional replicas produce
+a nonproduct proper-product joining of $T\times T$; realizing it as one
+fixed-power lower-order row additionally requires an affine rank-one exponent
+table, which arbitrary separated rows need not possess.
+\end{proposition}
+
+\begin{proposition}[phase projector, \R{259}/\R{263}]
+Root-of-unity phase averaging exactly extracts the top multilinear
+coefficient from a count-cube expansion and removes every hybrid term.  Its
+Hilbert normalization cost is sharp: for a top coefficient $\kappa$ and
+individual $L^2$ scale $\beta$, one has
+$|\kappa|\le\beta^{r/2}$.  Phase projection therefore does not improve the
+mixed-root capacity exponent of \cref{thm:positive}.
+\end{proposition}
+
+\begin{proposition}[fixed-order WAP recurrence boundary, \R{246}/\R{250}/\R{256}]
+The complete graphical hull has literal self-adjoint square-zero directional
+remainders, and their first images admit weak-Hilbert representations by
+columns of conditional Markov operators.  If
+$v_i\Delta\to\lambda$ and $-v_i\lambda\to\Pi$, every equivariant weak-Hilbert
+factor identifies $\lambda$ with $\Pi$.  The natural $L^2$ field is not norm
+continuous across this graph boundary; same-index fusion gives a nonzero
+positive square whereas independent-index Ellis composition gives product.
+\end{proposition}
+
+\section{Dependency map and exact frontier}
+
+The main proved implications can be summarized without identifying any
+missing arrow as a theorem.
+
+\begin{center}
+\begin{tabularx}{0.96\textwidth}{@{}>{\bfseries}p{0.23\textwidth}X@{}}
+\toprule
+Input & Rigorously obtained consequence \\
+\midrule
+Least failed order & Proper-product off-diagonal cluster and pure-top
+conditional channel (\cref{thm:cluster}).\\
+Same cluster in two escaping directions & Ordered two-step annihilation
+(\cref{thm:annihilation}).\\
+Typed bounded witnesses & One balanced sign on a mixing cyclic root
+(\cref{thm:homogeneous}).\\
+Nonzero channel & Fixed overlap of $\sigma$ with $\sigma^{*(r-1)}$
+(\cref{thm:spectral}).\\
+One fixed graph row at every depth & Reducing zero-face hierarchy and
+orthogonal nonzero channel layers (\cref{thm:zeroface}).\\
+All target orientations of one graph overlap & Defect supported only at
+the zero and unitary spectral endpoints (\cref{thm:endpoint}).\\
+Exact bounded positive root potential & Vanishing positive defect
+(\cref{thm:positive}).\\
+Finite partition and finite replica cloud & Rate-free approximation of the
+reverse square by a data-dependent far selector (\cref{thm:hash}).\\
+Joint WAP of all physical face defects & One common cofinal scale tuple
+(\cref{thm:jwap}).\\
+Fixed affine auxiliary system & Exact exponent ledger; superlacunary rows
+can exclude the required row shape (\cref{thm:rowshape}).\\
+Marked proper-product physical row & Quadratic endpoint decay and Gaussian
+moments through degree $2r$ (\R{516}/\R{517}).\\
+Marked row of arity $r\geq6$ & The $(3,2,\ldots,2)$ endpoint decays and
+Gaussian moments extend through degree $2r+1$ (\R{520}/\R{524}).\\
+Degree-$2r+2$ address automaton at $r=6$ & Exact weighted profile radius
+below $6^{12}$; this isolates four-cell Hilbert typing rather than support
+entropy (\R{525}).\\
+Low-cardinality rerooting and four-cell Gram classification & Uniform
+$K_4$ bounds at $r=6,7$, closure of the two excess-two profiles, and
+Gaussian moments through degree $2r+2$ for every marked arity $r\geq6$
+(\R{528}/\R{533}, together with \R{526}).\\
+The first endpoint beyond the rerooting gap & Uniform synthesis for every
+load $\ell\leq r-2$ and optimal $\Theta_r(\sqrt d)$ synthesis growth at
+$\ell=r-1$; at $r=6$, $K_5^2\leq1+\max\{d+4,7\}$
+(\R{535}/\R{537}/\R{538}).\\
+Degree-fifteen $C/D/E$ automaton & Exact spectra for all sixteen pair-target
+alignments; three recurrent masks, legal fixed-target two-cycles, and the
+positive support quotient remain supercritical (\R{536}).\\
+Physical all-depth diagonal extraction & Exact annihilation of every
+off-diagonal arm; a rematched arm in a grouped conditional star costs
+$\beta_d=r^{-d(r-2)/2}$ and nonlinear reconstruction requires
+$m\beta_d^2\to\infty$ (\R{534}).\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The compatibility frontier left by these theorems is precise.  A closing
+argument must retain simultaneously:
+\begin{enumerate}[label=(\roman*)]
+\item the same fixed observables in the original standard probability
+algebra;
+\item one common fixed mixing $\Z$-generator, not merely commuting
+directions or a moving finite-state approximation;
+\item unweighted off-diagonal graph provenance through every conditional
+square, component, selector, or compactness operation;
+\item ordinary convergence for every arbitrary pairwise-separated signed
+tuple, not an average, subsequence family, or restricted arithmetic shape;
+\item a genuine induction step from order $r-1$ to order $r$ for every
+finite $r$.
+\end{enumerate}
+The results above establish many necessary identities on one or several
+faces, but none is stated as furnishing all five items.
+
+\section{Quantifier and circularity audit}
+
+For reference, the following checks were applied to every theorem included
+in the main text.
+
+\begin{enumerate}[leftmargin=*,label=\arabic*.]
+\item A common time is subtracted only by measure invariance; negative times
+remain allowed.
+\item Ordering is used only after finite-permutation subsequence selection.
+\item Lower-order mixing is invoked only for fixed observables and a fixed
+finite number of factors.  Any moving face or decoder is displayed as such.
+\item Weak compactness is never used to exchange two limits.  WAP arguments
+use separate continuity and explicitly approximate finite semigroup sums.
+\item Conditional relative squares, ergodic components, and data-dependent
+selectors are not called off-diagonal joinings unless an explicit graph-cloud
+construction is supplied.
+\item Pairwise or proper independence is not replaced by joint independence.
+The noisy parity and secret-sharing laws are mandatory tests.
+\item Algebra approximation errors are uniform in the moving times by
+measure preservation, as in \cref{lem:extension}.
+\item Product, factor, root, induced, and extension constructions are used
+only in the direction for which mixing inheritance is proved.
+\item Spectral overlap controls a common submeasure only; it is not promoted
+to an atom, simple spectrum, or a product joining.
+\item Every finite-depth positivity or entropy statement is kept finite;
+no depth-uniform estimate is inferred without a stated bound.
+\end{enumerate}
+
+\section{Identifier-to-result ledger}
+
+The following mechanically generated table lists every unique identifier
+registered in the project at the time of compilation.  ``Audit/boundary''
+means that the entry contains a proved theorem delimiting a proposed
+inference; it does not mean that the mathematical content is informal.
+Repeated earlier summaries of the same identifier are superseded by the
+latest registered entry.
+
+\input{result_ledger.tex}
+
+\section{Detailed registry synopsis}
+
+For completeness, this mechanically normalized appendix records the
+theorem-bearing paragraph(s) of every registered family.  It is intentionally
+redundant with the conceptual synthesis above: the redundancy makes it
+possible to audit that a specialized operator, entropy, tower, coding,
+homoclinic, or selector lemma was not silently dropped.  Formulae here retain
+the compact notation of the underlying research notes; the fully typeset
+statements used in the main dependency chain appear in the preceding
+sections.
+
+\input{result_synopsis.tex}
+
+\section*{Document status}
+\addcontentsline{toc}{section}{Document status}
+
+This document is a rigorously delimited results article.  It records the
+proved intermediate structure and its exact scope; it makes no claim that
+the final universal multiple-mixing implication has been established here.
+
+\end{document}

@@ -1,0 +1,638 @@
+# R-125: specified-anchor replica amplification and the complete-row barrier
+
+## 0. Outcome
+
+Let a least-order cluster be written, after fixing the anchor time at zero,
+as
+
+```text
+lambda(dx,dy)=mu(dx) eta_x(dy),              y in Y=X^s,
+```
+
+and let `D(x)=eta_x` be its directing kernel.  R-111 proves that infinitely
+many conditionally iid complete rows recover every nonconstant function of
+`D`, so the maximal correlation between the **whole anchor** and the row
+ensemble tends to one on the factor `sigma(D)`.  This does not say that a
+specified sign witness `G(x)` is recovered.  The exact answer is
+
+```text
+sup_(||Phi||_2<=1) |E G Phi(Y_1,...,Y_N)|
+       -> ||E(G|D)||_2,                                      (0.1)
+
+sup_(|Phi|<=1) E G Phi(Y_1,...,Y_N)
+       -> E |E(G|D)|.                                       (0.2)
+```
+
+Thus common-anchor thresholding amplifies the original soft coefficient to
+norm one if and only if `G` is measurable with respect to the directing
+kernel.  Nonconstancy of `D` and `E(G Qh)!=0` do not imply this.  There is an
+explicit Bernoulli self-joining, with the same marginal system in every
+role, all proper process marginals product, and top coefficient
+`rho=alpha delta`, for which
+
+```text
+||E(G|D)||_2=E|E(G|D)|=alpha<1.                            (0.3)
+```
+
+It is mixing of all orders under the diagonal shift.  It lacks only the
+fact that the joining is a cluster of cyclic graph powers.  Consequently
+invariance, ergodicity, Bernoullicity, proper-product marginals, conditional
+iid replication, nonlinear thresholds, maximal correlation, and entropy
+decrement do not amplify a specified soft witness to a hard one.
+
+There is also an exact arity ledger.  If every proper role marginal of
+`eta_x` is product, then every finite rectangular statistic of `N`
+conditionally iid rows which carries anchor information has, after the
+rowwise Hoeffding expansion, at least one **complete row** in each surviving
+monomial.  In the binary pure-top case the surviving Fourier supports are
+unions of complete rows.  The empirical graph construction realizes every
+fixed-`N` centralized decoder by ordinary pairwise-separated configurations,
+but with as many as `1+Ns` sites.  Letting `N` tend to infinity changes the
+order and the decoder.  It cannot be inserted into mixing at any fixed
+order.
+
+For the canonical noisy-parity kernel, common-anchor majority really does
+recover the anchor, but no finite repetition is deterministic.  The
+optimal error is the binomial majority error and is positive for every
+finite `N`.  This audits the tempting but incorrect inference
+
+```text
+soft coefficient + arbitrarily many remote rows
+          => one fixed norm-one off-diagonal relation.
+```
+
+Local Cartesian repetition is different: it does not give any party the
+complete-row parities and retains the tensor-stable coefficient `|rho|`.
+Tree substitution attenuates it.  Central majority is the only amplifier in
+this audit, and it pays exactly in the number of complete rows.
+
+## 1. The specified-secret posterior theorem
+
+Let `(X,A,mu)` be a standard probability space, let `Y` be standard Borel,
+and let
+
+```text
+x |-> eta_x in Prob(Y)                                      (1.1)
+```
+
+be a measurable probability kernel.  On the relative product put
+
+```text
+Lambda_infinity(dx,d y_1,d y_2,...)
+   =mu(dx) product_(j>=1) eta_x(d y_j).                      (1.2)
+```
+
+Write
+
+```text
+D(x)=eta_x in Prob(Y).                                      (1.3)
+```
+
+Write `nu=integral eta_x dmu(x)` for the one-row marginal; all one-row
+`L^2` norms below are taken with respect to `nu`.
+
+For a real `G in L^2(mu)` define
+
+```text
+a_N(G)=sup{|E G Phi(Y_1,...,Y_N)|:
+                         Phi in L^2, ||Phi||_2<=1}.           (1.4)
+```
+
+If `G` is a centered sign, also define its optimal bounded decoding
+advantage
+
+```text
+b_N(G)=sup{E G Phi(Y_1,...,Y_N): |Phi|<=1}.                  (1.5)
+```
+
+The `L^2` norm in (1.4) is for the actual `N`-replica marginal, not for the
+unconditional product of one-row marginals.
+
+### Theorem 1.1 (specified-anchor amplification ceiling)
+
+The sequences `a_N(G)` and `b_N(G)` are nondecreasing and
+
+```text
+a_N(G)=||E(G|Y_1,...,Y_N)||_2
+       ->||E(G|D)||_2,                                      (1.6)
+
+b_N(G)=E|E(G|Y_1,...,Y_N)|
+       ->E|E(G|D)|.                                         (1.7)
+```
+
+In particular, for a sign `G`, either limit is one if and only if
+
+```text
+                         G is sigma(D)-measurable.            (1.8)
+```
+
+If `h in L^2(Y)` and `||h||_2<=1`, then every one-row soft coefficient
+satisfies
+
+```text
+|E G h(Y_1)|<=a_1(G)<=||E(G|D)||_2.                         (1.9)
+```
+
+#### Proof
+
+Conditional-expectation duality gives the equalities in (1.6) and (1.7)
+for fixed `N`; the maximizers are the normalized posterior and its sign,
+respectively.  The sigma-fields generated by the first `N` observations
+increase, so the posterior martingale converges in `L^2` (and in `L^1`) to
+`E(G|Y_1,Y_2,...)`.
+
+It remains to identify the infinite posterior.  Choose a countable
+measure-determining family `(h_l)` of bounded Borel functions on `Y`.
+Conditional on `x`, the strong law gives, simultaneously in `l`,
+
+```text
+N^(-1) sum_(j<=N) h_l(Y_j) -> integral h_l d eta_x.          (1.10)
+```
+
+The right sides determine `eta_x`; hence `D` is measurable with respect to
+`sigma(Y_1,Y_2,...)`.
+
+Conversely, the infinite observation is conditionally independent of `X`
+given `D`.  Indeed, for bounded `u(X)` and every cylinder `v(Y_1,Y_2,...)`,
+
+```text
+E(v|X)=K_v(D)
+```
+
+for the Borel function `K_v(p)=integral v d p^infinity`.  Therefore
+
+```text
+E(uv|D)=E(u|D)K_v(D)=E(u|D)E(v|D),                         (1.11)
+```
+
+first for cylinders and then by a monotone-class argument.  Since `D` is
+already measurable from the observations,
+
+```text
+E(G|Y_1,Y_2,...)=E(G|D).                                  (1.12)
+```
+
+Equations (1.6)--(1.7) follow.  If `G^2=1`, equality
+`||E(G|D)||_2=1` is equality in conditional Jensen, equivalently
+`G=E(G|D)` almost surely; the same equivalence follows from the `L^1`
+formula.  This proves (1.8).  Finally (1.9) is the defining Hilbert-space
+duality bound.  QED.
+
+### Remark 1.2 (what R-111 does and does not amplify)
+
+If `D` is nonconstant, choose a nonconstant centered `F(D)`.  Infinite
+replicas recover `F(D)` and hence their maximal correlation with the anchor
+factor `sigma(D)` tends to one.  Theorem 1.1 concerns a preassigned witness
+`G`.  It may have the orthogonal decomposition
+
+```text
+G=E(G|D)+(G-E(G|D)),                                      (1.13)
+```
+
+and no statistic of the replicas sees the second summand.  A nonzero soft
+coefficient says only that the first summand is nonzero, not that the second
+one vanishes.
+
+## 2. An invariant same-marginal Bernoulli obstruction
+
+This section shows that the strict alternative in Theorem 1.1 survives all
+static joining and diagonal-dynamical hypotheses except cyclic graph origin.
+
+Fix
+
+```text
+0<alpha<1,             0<|delta|<1,                    (2.1)
+```
+
+and let `kappa_alpha` be the law on `{+-1}^2` given by
+
+```text
+kappa_alpha(s,z)=1/4(1+alpha s z).                     (2.2)
+```
+
+Let every coordinate system be the two-bit Bernoulli shift
+
+```text
+(Omega,mu,T)=(({+-1}^2)^Z,kappa_alpha^Z,shift).         (2.3)
+```
+
+We construct an `(s+1)`-fold self-joining.  Independently at each
+`t in Z`, generate the anchor
+
+```text
+A_t=(S_t,Z_t) with law kappa_alpha.                     (2.4)
+```
+
+Conditional on `Z_t`, generate fair signs `R_(1,t),...,R_(s,t)` with
+
+```text
+P((R_(i,t))=r | Z_t=z)
+   =2^(-s)(1+delta z product_i r_i).                    (2.5)
+```
+
+Then, independently over `i,t` and conditionally on the `R`'s, choose
+`W_(i,t)` so that
+
+```text
+P(W_(i,t)=w | R_(i,t)=r)=1/2(1+alpha r w).              (2.6)
+```
+
+Put `Y_(i,t)=(R_(i,t),W_(i,t))`.  All random choices at distinct times are
+independent.
+
+### Proposition 2.1 (strict posterior ceiling with every proper marginal product)
+
+The process law of `(A,Y_1,...,Y_s)` is a Bernoulli, hence mixing-of-all-
+orders, diagonal self-joining of (2.3).  Every proper collection of its
+`s+1` coordinate processes has law equal to the corresponding power of
+`mu`.  Nevertheless, for the fixed coordinate signs
+
+```text
+G(A)=S_0,            g_i(Y_i)=R_(i,0),                 (2.7)
+```
+
+one has
+
+```text
+E G product_i g_i=alpha delta=:rho !=0.                (2.8)
+```
+
+If `D(A)` is the conditional law of the full remote row `(Y_1,...,Y_s)`
+given the anchor process, then
+
+```text
+sigma(D)=sigma(Z_t:t in Z),
+E(G|D)=alpha Z_0.                                      (2.9)
+```
+
+Consequently every finite or infinite conditionally iid complete-row
+decoder has specified-anchor correlation at most `alpha<1`.
+
+#### Proof
+
+The marginal of `(R_(i,t),W_(i,t))` is (2.2), so every role is a copy of
+(2.3).  If the anchor is retained and any remote role is omitted, summing
+the missing `R` sign kills the perturbation in (2.5).  The retained remote
+roles are then independent of the anchor and of one another, with marginal
+`kappa_alpha`.  If the anchor is omitted, summing the fair sign `Z_t` also
+kills the perturbation, even when all remote roles are retained.  These are
+all proper subsets.  Independence across `t` upgrades the calculation to
+the complete process marginals.  The full joining is itself iid over time,
+so its diagonal shift is Bernoulli and mixing of all orders.
+
+From (2.5),
+
+```text
+E(product_i R_(i,0)|Z_0)=delta Z_0.
+```
+
+Together with `E(S_0|Z_0)=alpha Z_0`, this gives (2.8).  The conditional
+remote process law depends on the anchor only through the full `Z`-name.
+Conversely,
+
+```text
+integral product_i R_(i,t) dD=delta Z_t,                (2.10)
+```
+
+so `D` determines every `Z_t` because `delta!=0`.  This proves the first
+part of (2.9).  Independence over time and (2.2) give the second part.
+Theorem 1.1 now gives the strict ceiling.  QED.
+
+For any prescribed `0<|rho|<1`, choose `|rho|<alpha<1` and put
+`delta=rho/alpha`.  Thus the obstruction realizes every strict soft top
+coefficient.  It is not asserted to be an off-diagonal cluster of powers of
+one transformation.  Its purpose is to isolate exactly the new statement
+which graph origin would have to prove: that the particular witness chosen
+from a bad graph cluster is measurable with respect to its directing
+kernel.
+
+### Finite-replica formula in the obstruction
+
+The complete-row parity observations satisfy
+
+```text
+C_j=product_i R_i^(j),
+E(C_j|Z_0)=delta Z_0.                                  (2.11)
+```
+
+The local decoration bits contain no further information about `S_0` once
+`Z_0` is known.  Hence
+
+```text
+E(S_0|Y^1,...,Y^N)
+  =alpha E(Z_0|C_1,...,C_N).                           (2.12)
+```
+
+Both the `L^2` and bounded decoding optima increase to `alpha`, never to
+one.  Nonlinear thresholds, likelihood ratios, tensoring the observations,
+and posterior martingales cannot exceed this value.
+
+## 3. The complete-row Hoeffding ledger
+
+Let
+
+```text
+Y=product_(i=1)^s Y_i,          nu=product_i nu_i,      (3.1)
+```
+
+and assume
+
+```text
+(eta_x)_I=nu_I          for every proper I subsetneq [s]       (3.2)
+```
+
+for almost every `x`.  For clarity first push each role through a fixed
+finite measurable partition.  Delete null atoms, so the resulting finite
+reference law has full support on its support.
+
+Write the rowwise Hoeffding decomposition
+
+```text
+L^2(nu)=direct_sum_(I subset [s]) H_I,
+H_I=tensor_(i in I)L^2_0(nu_i) tensor
+    tensor_(i notin I) C1.                               (3.3)
+```
+
+Let `H_top=H_[s]` and `K=C1 direct_sum H_top`.
+
+For `N` conditionally iid rows define on finite functions
+
+```text
+Q_N Phi(x)=integral Phi(y^1,...,y^N)
+                         product_(j=1)^N eta_x(dy^j).   (3.4)
+```
+
+### Proposition 3.1 (only unions of complete rows survive)
+
+With `P_K` the orthogonal projection onto `K`,
+
+```text
+Q_N=Q_N (P_K)^(tensor N).                               (3.5)
+```
+
+Equivalently, in the product Hoeffding expansion over the `N` rows, every
+term which is nonconstant on some row but uses only a proper set of that
+row's roles is annihilated.  Every nonconstant surviving term is indexed by
+a set `J subset [N]` and uses all `s` roles in each row `j in J`.
+
+#### Proof
+
+If `h in H_I` with nonempty proper `I`, then (3.2) gives
+
+```text
+integral h d eta_x=integral h d nu=0                  (3.6)
+```
+
+for almost every `x`; first check pure tensors and then use the
+finite-dimensional decomposition.  For a row tensor
+`Phi=product_j phi_j(y^j)`, conditional iid factorization gives
+
+```text
+Q_N Phi(x)=product_j integral phi_j d eta_x.            (3.7)
+```
+
+Thus (3.7) vanishes if any factor belongs to a proper nonempty sector, and
+replacing every factor by its `C1+H_top` projection changes nothing.
+Row tensors span all finite functions, proving (3.5).  QED.
+
+For a standard process row, the same statement holds for every fixed
+finite rectangular cylinder decoder after pushing the roles to its finite
+partition.  One must not silently project an arbitrary exact decoder in
+`L^2(nu^N)` when the actual replica marginal is singular to `nu^N`.
+Finite rectangular approximation is the safe formulation.
+
+### Binary pure-top specialization
+
+If each observed role bit is fair and
+
+```text
+eta_x(a_1,...,a_s)
+  =2^(-s)(1+F(x) product_i a_i),                       (3.8)
+```
+
+then the only nonconstant one-row Fourier character surviving `Q` is
+
+```text
+chi_j=product_i a_(j,i).                               (3.9)
+```
+
+Consequently every `N`-row central statistic has anchor correlation equal
+to the contribution of Fourier characters
+
+```text
+product_(j in J) chi_j,            empty !=J subset [N].      (3.10)
+```
+
+Every such character contains a union of complete rows.  A threshold can
+sum many of them, but it does not create a coefficient on a proper role
+face.
+
+## 4. Honest realization by separated graph rows
+
+The arity cost in Proposition 3.1 is not an artifact of the abstract
+relative product.  It survives the graph-origin replica theorem exactly.
+
+Start with graph rows
+
+```text
+R_m(x)=(T^(d_1(m))x,...,T^(d_s(m))x).                 (4.1)
+```
+
+The hereditary Banach--Saks/Ramsey extraction of R-108 supplies increasing
+cofinal reindexings `sigma_a`, `a>=1`, such that for every fixed `N`
+
+```text
+Law(x,R_(sigma_1(m))(x),...,R_(sigma_N(m))(x))
+ -> integral mu(dx)delta_x tensor eta_x^N              (4.2)
+```
+
+on every finite collection of cylinders as an **ordinary** limit in `m`,
+and
+
+```text
+min{|d_i(sigma_a(m))|,
+     |d_i(sigma_a(m))-d_l(sigma_b(m))|:(a,i)!=(b,l)}
+                         ->infinity.                    (4.3)
+```
+
+All distances are absolute.  Thus negative and interlaced times are
+retained.
+
+### Proposition 4.1 (fixed-replica origin is ordinary, but higher arity)
+
+For every fixed `N`, bounded anchor test `g`, and bounded finite-cylinder
+decoder `Phi`,
+
+```text
+integral g(x) Phi(R_(sigma_1(m))(x),...,R_(sigma_N(m))(x))dmu
+ -> integral g(x)[integral Phi d eta_x^N]dmu.           (4.4)
+```
+
+The physical time set on the left consists of the anchor and `Ns` remote
+sites and is pairwise separated by (4.3).
+
+#### Proof
+
+Equation (4.4) is precisely the cylinder-moment statement in (4.2), and
+(4.3) is the synchronous-clique separation retained by the same Ramsey
+extraction.  No ordering or positivity of the times is used.  QED.
+
+There is a quantifier trap worth recording.  Empirical convergence alone,
+
+```text
+M^(-1)sum_(j<=M)delta_(R_j(x))->eta_x,                  (4.5)
+```
+
+does imply convergence of the `N`-fold U-statistic average to `eta_x^N`:
+tuples with repeated selectors have density `O(N^2/M)`.  It does **not** by
+itself supply one selector tuple whose scalar correlation is close to the
+average; a bounded family may oscillate on two sides of its mean.  The
+tail-uniform Ramsey step in R-108, followed by conditional de Finetti and
+the hereditary strong-Cesaro variance identity, is what upgrades (4.5) to
+the honest ordinary joint limits (4.2).  No Cesaro conclusion is silently
+used as an ordinary one here.
+
+For finite cylinder tests, fixed offsets can be absorbed into the fixed
+observables at each of the `Ns` centers; (4.3) still gives separation.  A
+finite tensor expansion realizes the test as an ordinary fixed-order graph
+joining test.  The order is at most
+
+```text
+                         1+Ns.                          (4.6)
+```
+
+This proves that the replica construction preserves ordinary limits for
+each fixed `N`; it also identifies why it does not prove multiple mixing.
+To make the posterior error tend to zero one lets `N` grow, so (4.6) grows
+and the decoder changes.  Mixing of every order below a least failed `r`
+does not control any of these configurations once one complete row is
+present, and twofold mixing has no uniform estimate over the growing
+decoders.
+
+## 5. Exact noisy-parity audit
+
+Let `G` be a fair anchor sign.  Conditional on `G`, let the complete-row
+parities `C_j` be iid with
+
+```text
+P(C_j=c|G=g)=1/2(1+rho g c),       0<rho<1.             (5.1)
+```
+
+Realize each `C_j` as the product of `s` fair row signs, with every proper
+role subset uniform.  Then `D` has two values and determines `G`, so
+Theorem 1.1 says the optimal central advantage tends to one.
+
+For odd `N`, the exact MAP decoder is
+
+```text
+Phi_N=sign(sum_(j<=N) C_j).                              (5.2)
+```
+
+Writing `E_j=G C_j`, the `E_j` are iid signs of mean `rho`, and
+
+```text
+b_N(G)=E sign(sum_(j<=N) E_j)
+ =1-2 P(Bin(N,(1+rho)/2)<N/2).                         (5.3)
+```
+
+Thus
+
+```text
+b_N(G)<1                  for every finite N,
+b_N(G)->1.                                               (5.4)
+```
+
+Strictness follows already from the positive-probability event that all
+`E_j=-1`; Chernoff gives exponential convergence.  There is no finite
+norm-one relation.
+
+The conditional density expands as
+
+```text
+product_(j<=N)(1+rho G C_j)
+ =sum_(J subset [N]) rho^|J| G^|J| product_(j in J)C_j. (5.5)
+```
+
+Hence an anchor correlation uses precisely the odd-cardinality unions of
+complete rows.  Majority amplifies by coherently summing many such
+higher-arity terms.  It does not amplify any single separated local tensor
+coefficient and it never creates a proper-face coefficient.
+
+This distinguishes three operations which are often conflated.
+
+1. **Local Cartesian repetition.**  Each role separately processes its own
+   copies.  For noisy parity, the maximal separated multilinear coefficient
+   remains exactly `|rho|`; majority loses the top defect and parity gives
+   `rho^N`.
+2. **Tree substitution.**  Replacing every leaf by a fresh noisy parity row
+   gives coefficient `rho^(1+s+...+s^(k-1))`, which decays.
+3. **Common-anchor central pooling.**  The decoder reads each cross-role
+   parity `C_j`; majority gives (5.3), but every input `C_j` already consumes
+   a complete bad row, and the physical order grows as (4.6).
+
+The hidden-`Z` joining of Section 2 sharpens the audit: even operation 3
+may converge only to `alpha<1` when the directing kernel does not determine
+the specified anchor sign.
+
+## 6. Conditional expectations and entropy decrement
+
+For a finite-valued specified secret `G`, posterior martingale convergence
+also gives
+
+```text
+H(G|Y_1,...,Y_N) downarrow H(G|D).                      (6.1)
+```
+
+Thus replica entropy decrement reaches zero exactly when `G` is determined
+by `D`.  In the hidden-`Z` example,
+
+```text
+H(S_0|D)=H(S_0|Z_0)=h_2((1+alpha)/2)>0.                (6.2)
+```
+
+In pure noisy parity it tends to zero, but only as the replica count tends
+to infinity.  The physical rows can lie on an arbitrarily sparse set of
+orbit times, so this decrement cannot be charged to Kolmogorov--Sinai
+entropy per unit time.  Zero entropy supplies no uniform bound on the
+replica count or on the width of a finite posterior decoder.
+
+Conditioning on a Pinsker or other anchor factor does not alter the data-
+processing statement: replicas see exactly `D`.  A decoder supplied with
+additional side information `P` has ceiling `E|E(G|D,P)|`, but realizing
+`P` from the remote rows is an additional off-diagonal compatibility
+problem, not a consequence of conditional expectation.
+
+## 7. Exact remaining graph-origin question
+
+For the homogeneous sign reduction of a least failed order one has a fixed
+anchor sign `G`, a graph-derived kernel `D=eta_x`, and
+
+```text
+0!=rho=E G integral(product_i y_i(0)) dD(x).            (7.1)
+```
+
+Theorem 1.1 proves only
+
+```text
+0<||E(G|D)||_2<=1.                                     (7.2)
+```
+
+To reach the norm-one sector eliminated in R-099/R-105, one would have to
+prove from the literal cyclic graph provenance that
+
+```text
+                         G in sigma(D),                 (7.3)
+```
+
+or find a bounded-complexity operation which removes the residual
+`G-E(G|D)` while retaining one fixed separated order.  The Bernoulli
+self-joining in Section 2 shows that (7.3) follows from none of the abstract
+joining, equivariance, ergodicity, proper-marginal, or replica identities.
+Proposition 3.1 shows that every finite rectangular operation which sees
+`D` retains complete rows, and Proposition 4.1 shows that posterior
+amplification pays with growing arity.
+
+Therefore this branch supplies a sharp origin-aware target but no order
+descent.  Reopen it only with a new identity comparing the graph kernel to
+the specified anchor observable, or with a cyclic cancellation which turns
+the union-of-complete-rows Fourier support into a fixed proper-role test.
